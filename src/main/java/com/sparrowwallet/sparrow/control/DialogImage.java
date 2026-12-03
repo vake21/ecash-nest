@@ -4,6 +4,8 @@ import com.sparrowwallet.sparrow.AppServices;
 import javafx.beans.NamedArg;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import org.girod.javafx.svgimage.SVGImage;
 import org.girod.javafx.svgimage.SVGLoader;
 import org.slf4j.Logger;
@@ -39,6 +41,11 @@ public class DialogImage extends DecorativePane {
     }
 
     protected void refresh(Type type) {
+        if(type == Type.SPARROW) {
+            getChildren().setAll(createLogo());
+            return;
+        }
+
         SVGImage svgImage;
         if(AppServices.isDarkTheme()) {
             svgImage = loadSVGImage("/image/dialog/" + type.name().toLowerCase(Locale.ROOT) + "-invert.svg");
@@ -50,6 +57,15 @@ public class DialogImage extends DecorativePane {
             getChildren().clear();
             getChildren().add(svgImage);
         }
+    }
+
+    //The logo is a painting rather than a vector image
+    static ImageView createLogo() {
+        ImageView logo = new ImageView(new Image(AppServices.class.getResourceAsStream("/image/sparrow@3x.png")));
+        logo.setFitWidth(WIDTH);
+        logo.setFitHeight(HEIGHT);
+        logo.setSmooth(true);
+        return logo;
     }
 
     public Type getType() {

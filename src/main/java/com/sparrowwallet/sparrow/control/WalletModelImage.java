@@ -46,6 +46,11 @@ public class WalletModelImage extends DecorativePane {
     }
 
     protected void refresh(WalletModel walletModel) {
+        if(walletModel == WalletModel.SPARROW) {
+            getChildren().setAll(DialogImage.createLogo());
+            return;
+        }
+
         SVGImage svgImage;
         if(AppServices.isDarkTheme()) {
             svgImage = loadSVGImage("/image/walletmodel/" + walletModel.getType() + "-invert.svg");
