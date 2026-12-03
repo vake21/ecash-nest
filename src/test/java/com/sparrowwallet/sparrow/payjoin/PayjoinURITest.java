@@ -1,3 +1,4 @@
+// Modified from the original for Swamp Wallet, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.payjoin;
 
 import com.sparrowwallet.drongo.crypto.ECKey;
