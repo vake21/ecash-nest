@@ -27,6 +27,11 @@
                     <ToggleButton fx:id="finished" text="Finished" toggleGroup="$show" />
                 </HBox>
                 <Label fx:id="message" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                <Button fx:id="newAddress" text="New Withdrawal Address" onAction="#newAddress" minWidth="-Infinity">
+                    <tooltip>
+                        <Tooltip text="Reserve a receive address to give to a sidechain" />
+                    </tooltip>
+                </Button>
                 <Button fx:id="refresh" text="Refresh" onAction="#refresh" minWidth="-Infinity" />
             </HBox>
             <TableView fx:id="bundles" VBox.vgrow="ALWAYS">

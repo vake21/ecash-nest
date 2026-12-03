@@ -2,6 +2,7 @@ package com.sparrowwallet.sparrow.wallet;
 
 import com.google.common.eventbus.Subscribe;
 import com.sparrowwallet.drongo.KeyPurpose;
+import com.sparrowwallet.drongo.policy.PolicyType;
 import com.sparrowwallet.drongo.protocol.Script;
 import com.sparrowwallet.sparrow.AppServices;
 import com.sparrowwallet.sparrow.EventManager;
@@ -9,8 +10,11 @@ import com.sparrowwallet.sparrow.UnitFormat;
 import com.sparrowwallet.sparrow.drivechain.WithdrawalBundle;
 import com.sparrowwallet.sparrow.drivechain.WithdrawalBundleService;
 import com.sparrowwallet.sparrow.event.NewBlockEvent;
+import com.sparrowwallet.sparrow.event.ReceiveActionEvent;
+import com.sparrowwallet.sparrow.event.ReceiveToEvent;
 import com.sparrowwallet.sparrow.io.Config;
 import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -59,6 +63,9 @@ public class WithdrawalsController extends WalletFormController implements Initi
     @FXML
     private Button refresh;
 
+    @FXML
+    private Button newAddress;
+
     private WithdrawalBundleService service;
     private WithdrawalBundleService.Result result;
 
@@ -86,6 +93,7 @@ public class WithdrawalsController extends WalletFormController implements Initi
             }
         });
 
+        newAddress.setVisible(getWalletForm().getWallet().getPolicyType() != PolicyType.SINGLE_SP && !getWalletForm().getWallet().isBip47() && !getWalletForm().getWallet().isWhirlpoolChildWallet());
         load();
     }
 
@@ -111,6 +119,14 @@ public class WithdrawalsController extends WalletFormController implements Initi
         }
         int left = bundle.getBlocksLeft(result.rules(), result.tipHeight());
         return left == 0 ? "Next block" : left + " blocks (~" + WithdrawalBundle.getDuration(left) + ")";
+    }
+
+    @FXML
+    private void newAddress(ActionEvent event) {
+        NodeEntry nodeEntry = getWalletForm().getFreshNodeEntry(KeyPurpose.RECEIVE, null);
+        getWalletForm().reserveForWithdrawal(nodeEntry);
+        EventManager.get().post(new ReceiveActionEvent(nodeEntry));
+        Platform.runLater(() -> EventManager.get().post(new ReceiveToEvent(nodeEntry)));
     }
 
     @FXML

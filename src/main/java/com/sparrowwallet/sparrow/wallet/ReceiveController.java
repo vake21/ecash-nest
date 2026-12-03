@@ -7,6 +7,7 @@ import com.google.zxing.client.j2se.MatrixToImageConfig;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
+import com.sparrowwallet.drongo.drivechain.Drivechain;
 import com.sparrowwallet.drongo.KeyPurpose;
 import com.sparrowwallet.drongo.OutputDescriptor;
 import com.sparrowwallet.drongo.policy.PolicyType;
@@ -107,9 +108,15 @@ public class ReceiveController extends WalletFormController implements Initializ
     @FXML
     private Button nextAddress;
 
+    @FXML
+    private Button reserveAddress;
+
     private NodeEntry currentEntry;
 
-    private final ChangeListener<String> entryLabelListener = (_, _, newValue) -> label.setText(newValue);
+    private final ChangeListener<String> entryLabelListener = (_, _, newValue) -> {
+        label.setText(newValue);
+        updateLastUsed();
+    };
 
     private QRDisplayDialog addressQrDialog;
 
@@ -152,6 +159,15 @@ public class ReceiveController extends WalletFormController implements Initializ
         displayAddress.setVisible(false);
 
         nextAddress.managedProperty().bind(nextAddress.visibleProperty());
+        reserveAddress.managedProperty().bind(reserveAddress.visibleProperty());
+        reserveAddress.visibleProperty().bind(nextAddress.visibleProperty());
+
+        //An address reserved on an earlier visit is not offered again
+        receiveForm.getParent().getParent().visibleProperty().addListener((_, _, visible) -> {
+            if(visible && currentEntry != null && isReserved()) {
+                refreshAddress();
+            }
+        });
 
         spAddress.setOnMouseClicked(event -> {
             copySilentPaymentsAddress(null);
@@ -231,7 +247,15 @@ public class ReceiveController extends WalletFormController implements Initializ
         }
 
         Set<BlockTransactionHashIndex> currentOutputs = currentEntry.getNode().getTransactionOutputs();
-        if(AppServices.isConnected() && currentOutputs.isEmpty()) {
+        reserveAddress.setText(isReserved() ? "Cancel Reservation" : "Reserve for Withdrawal");
+        reserveAddress.setDisable(!currentOutputs.isEmpty());
+        if(currentOutputs.isEmpty() && isReserved()) {
+            lastUsed.setText("Reserved for a sidechain withdrawal, do not use it for anything else");
+            lastUsed.setGraphic(getWarningGlyph());
+            if(!address.getStyleClass().contains("error")) {
+                address.getStyleClass().add("error");
+            }
+        } else if(AppServices.isConnected() && currentOutputs.isEmpty()) {
             lastUsed.setText("Never");
             lastUsed.setGraphic(getUnusedGlyph());
             address.getStyleClass().remove("error");
@@ -323,6 +347,28 @@ public class ReceiveController extends WalletFormController implements Initializ
         refreshAddress();
         if(currentEntry != null) {
             walletForm.ensureSufficientGapLimit(currentEntry);
+        }
+    }
+
+    private boolean isReserved() {
+        return Drivechain.isWithdrawalLabel(currentEntry.getLabel());
+    }
+
+    public void reserveAddress(ActionEvent event) {
+        if(currentEntry == null) {
+            return;
+        }
+
+        commitLabel();
+        if(isReserved()) {
+            Optional<ButtonType> choice = AppServices.showWarningDialog("Cancel reservation?",
+                    "This address will be offered again for receiving. Only cancel if it was not given to a sidechain.", ButtonType.CANCEL, ButtonType.OK);
+            if(choice.isPresent() && choice.get() == ButtonType.OK) {
+                String rest = currentEntry.getLabel().substring(Drivechain.WITHDRAWAL_LABEL.length());
+                currentEntry.labelProperty().set(rest.startsWith(": ") ? rest.substring(2) : "");
+            }
+        } else {
+            getWalletForm().reserveForWithdrawal(currentEntry);
         }
     }
 

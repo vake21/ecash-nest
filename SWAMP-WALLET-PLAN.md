@@ -76,6 +76,10 @@ wallet, signing in the app, the broadcast re-check, acceptance by node and enfor
 Both use `sidechainId`, unlike GetCtip's `sidechainNumber`. No bundle had been paid or failed yet, so that display is
 tested only with made-up data.
 
+**Withdrawal addresses (2026-12-03, user request).** An address given to a sidechain is marked by the label prefix
+`Drivechain.WITHDRAWAL_LABEL` ("Sidechain withdrawal"): stored, exported and passed to the payment like any label, with
+no database change. `Wallet.getFreshNode` skips it, Receive warns, and "watch last" still watches it.
+
 ### 4. ECX Signer interoperability (QR)
 Animated QR out and back. Run wallet PSBTs through the ECX Signer app's parser and signer on the Mac
 (`~/Desktop/ECX Signer/.venv`): slot name, address, amount, fee, change; signed PSBT merges and finalizes. PSBT v2 both

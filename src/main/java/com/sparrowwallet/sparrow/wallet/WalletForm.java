@@ -1,6 +1,7 @@
 package com.sparrowwallet.sparrow.wallet;
 
 import com.google.common.eventbus.Subscribe;
+import com.sparrowwallet.drongo.drivechain.Drivechain;
 import com.sparrowwallet.drongo.KeyPurpose;
 import com.sparrowwallet.drongo.protocol.Sha256Hash;
 import com.sparrowwallet.drongo.policy.PolicyType;
@@ -488,6 +489,17 @@ public class WalletForm {
         }
 
         return freshEntry;
+    }
+
+    /**
+     * Marks an address as given to a sidechain, so that it is not offered again while the withdrawal is pending
+     */
+    public void reserveForWithdrawal(NodeEntry nodeEntry) {
+        String label = nodeEntry.getLabel();
+        if(!Drivechain.isWithdrawalLabel(label)) {
+            nodeEntry.labelProperty().set(Drivechain.WITHDRAWAL_LABEL + (label == null || label.isEmpty() ? "" : ": " + label));
+        }
+        ensureSufficientGapLimit(nodeEntry);
     }
 
     private NodeEntry getUnusedNodeEntry(KeyPurpose keyPurpose, NodeEntry currentEntry) {
