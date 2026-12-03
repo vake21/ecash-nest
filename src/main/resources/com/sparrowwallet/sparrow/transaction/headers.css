@@ -91,11 +91,11 @@
 }
 
 #transactionDiagramLabel .button .glyph-font {
-    -fx-text-fill: #0184bc;
+    -fx-text-fill: #2c7a4b;
 }
 
 #transactionDiagramLabel .button:hover .glyph-font {
-    -fx-text-fill: #259cf5;
+    -fx-text-fill: #2f9a58;
 }
 
 .details-lower .fieldset {

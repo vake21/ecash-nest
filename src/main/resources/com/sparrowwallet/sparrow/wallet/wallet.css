@@ -1,11 +1,11 @@
 .list-menu {
     -fx-pref-width: 180;
-    -fx-background-color: #3da0e3;
+    -fx-background-color: #3b8a5a;
 }
 
 .list-item {
     -fx-pref-width: 180;
-    -fx-background-color: #3da0e3;
+    -fx-background-color: #3b8a5a;
 }
 
 .root.narrow-window .list-menu, .root.narrow-window .list-item {
@@ -17,11 +17,11 @@
 }
 
 .list-item:hover {
-    -fx-background-color: linear-gradient(to right, #3da0e3, derive(#4aa7e5, 10%));
+    -fx-background-color: linear-gradient(to right, #3b8a5a, derive(#4f9d6c, 10%));
 }
 
 .list-item:selected {
-    -fx-background-color: linear-gradient(to right, #3da0e3, derive(#1e88cf, -10%));
+    -fx-background-color: linear-gradient(to right, #3b8a5a, derive(#2c7a4b, -10%));
 }
 
 .list-item:disabled {

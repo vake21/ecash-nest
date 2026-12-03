@@ -1110,7 +1110,7 @@ public class AppServices {
             systemDarkTheme = preferences.getColorScheme() == ColorScheme.DARK;
             preferences.colorSchemeProperty().addListener((observable, oldValue, colorScheme) -> {
                 systemDarkTheme = colorScheme == ColorScheme.DARK;
-                if(Config.get().getTheme() == null || Config.get().getTheme() == Theme.SYSTEM) {
+                if(Config.get().getTheme() == Theme.SYSTEM) {
                     EventManager.get().post(new ThemeChangedEvent(getActiveTheme()));
                 }
             });
@@ -1121,7 +1121,10 @@ public class AppServices {
 
     public static Theme getActiveTheme() {
         Theme theme = Config.get().getTheme();
-        if(theme == null || theme == Theme.SYSTEM) {
+        if(theme == null) {
+            return Theme.DARK;
+        }
+        if(theme == Theme.SYSTEM) {
             return systemDarkTheme ? Theme.DARK : Theme.LIGHT;
         }
 

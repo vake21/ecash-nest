@@ -410,8 +410,8 @@ public class AppController implements Initializable {
 
         Theme configTheme = Config.get().getTheme();
         if(configTheme == null) {
-            configTheme = Theme.SYSTEM;
-            Config.get().setTheme(Theme.SYSTEM);
+            configTheme = Theme.DARK;
+            Config.get().setTheme(Theme.DARK);
         }
         final Theme selectedTheme = configTheme;
         Optional<Toggle> selectedThemeToggle = theme.getToggles().stream().filter(toggle -> selectedTheme.equals(toggle.getUserData())).findFirst();

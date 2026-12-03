@@ -186,6 +186,9 @@ application {
 }
 
 run {
+    if(os.macOsX) {
+        jvmArgs += ["-Xdock:icon=${projectDir}/src/main/deploy/artwork/swamp-wallet.png"]
+    }
     //Add jdk.unsupported for IDE agents requiring sun.misc
     jvmArgs += ["--add-modules=jdk.unsupported"]
 }

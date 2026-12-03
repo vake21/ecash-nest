@@ -123,11 +123,11 @@
 .hyperlink {
     -fx-padding: 0;
     -fx-border-width: 0;
-    -fx-fill: #1e88cf;
+    -fx-fill: #2c7a4b;
 }
 
 .hyperlink:visited {
-    -fx-text-fill: #1e88cf;
+    -fx-text-fill: #2c7a4b;
     -fx-underline: false;
 }
 
@@ -151,11 +151,11 @@
 }
 
 .copyable-text-field .copy-button:hover > .graphic {
-    -fx-background-color: #0184bc;
+    -fx-background-color: #2c7a4b;
 }
 
 .copyable-text-field .copy-button:pressed > .graphic {
-    -fx-background-color: #116a8d;
+    -fx-background-color: #1f5238;
 }
 
 .combo-text-field .combo-button {
@@ -170,11 +170,11 @@
 }
 
 .combo-text-field .combo-button:hover > .graphic {
-    -fx-background-color: #0184bc;
+    -fx-background-color: #2c7a4b;
 }
 
 .combo-text-field .combo-button:pressed > .graphic {
-    -fx-background-color: #116a8d;
+    -fx-background-color: #1f5238;
 }
 
 .view-password-text-field .view-password-button > .graphic {
@@ -192,11 +192,11 @@
 }
 
 .view-password-text-field .view-password-button:hover > .graphic, .view-password-text-field .hide-password-button:hover > .graphic {
-    -fx-background-color: #0184bc;
+    -fx-background-color: #2c7a4b;
 }
 
 .view-password-text-field .view-password-button:pressed > .graphic, .view-password-text-field .hide-password-button:pressed > .graphic {
-    -fx-background-color: #116a8d;
+    -fx-background-color: #1f5238;
 }
 
 .readonly.text-input {
@@ -256,11 +256,11 @@
 }
 
 .icon-button .glyph-font {
-    -fx-text-fill: #1e88cf;
+    -fx-text-fill: #2c7a4b;
 }
 
 .icon-button:hover .glyph-font {
-    -fx-text-fill: #259cf5;
+    -fx-text-fill: #2f9a58;
 }
 
 .number-field {

@@ -1,10 +1,12 @@
 .root {
-    -fx-accent: #166793;
+    -fx-accent: #2c6e49;
     -fx-focus-color: -fx-accent;
-    -fx-base: #1b1d1f;
-    -fx-control-inner-background: derive(-fx-base, 25%);
+    -fx-base: #101a15;
+    -fx-background: #0e1a13;
+    -fx-faint-focus-color: #2c6e4933;
+    -fx-control-inner-background: #16261c;
     -fx-control-inner-background-alt: -fx-control-inner-background ;
-    -fx-default-button: #1e88cf;
+    -fx-default-button: #3f9a5f;
     -fx-box-border: ladder(-fx-color, black 20%, derive(-fx-color,40%) 30%);
 }
 
@@ -21,7 +23,7 @@
 }
 
 .separator *.line {
-    -fx-background-color: #3C3C3C;
+    -fx-background-color: #24382c;
     -fx-border-style: solid;
     -fx-border-width: 1px;
 }
@@ -50,12 +52,12 @@
 
 .list-cell:even,
 .table-row-cell:even{
-    -fx-control-inner-background: derive(-fx-base, 15%);
+    -fx-control-inner-background: #121d17;
 }
 
 .list-cell:odd,
 .table-row-cell:odd{
-    -fx-control-inner-background: derive(-fx-base, 20%);
+    -fx-control-inner-background: #16241c;
 }
 
 .list-cell:empty,
@@ -106,11 +108,11 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 }
 
 .chart .default-color0.chart-series-line {
-    -fx-stroke: rgba(135, 138, 149, 0.6);
+    -fx-stroke: rgba(122, 158, 134, 0.6);
 }
 
 .chart .chart-bar {
-    -fx-bar-fill: rgba(135, 138, 149, 0.5);
+    -fx-bar-fill: rgba(122, 158, 134, 0.5);
 }
 
 .root .tab-pane > .tab-header-area > .headers-region > .tab .tab-label .glyph-font.failure {
@@ -126,25 +128,25 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 }
 
 .root .list-menu {
-    -fx-background-color: #2284bb;
+    -fx-background-color: #1f5238;
 }
 
 .root .list-item {
     -fx-pref-width: 180;
-    -fx-background-color: #2284bb;
+    -fx-background-color: #1f5238;
 }
 
 .root .list-item:hover {
-    -fx-background-color: linear-gradient(to right, #2284bb, derive(#388fc7, 10%));
+    -fx-background-color: linear-gradient(to right, #1f5238, #286443);
 }
 
 .root .list-item:selected {
-    -fx-background-color: linear-gradient(to right, #2284bb, derive(#1479bb, -10%));
+    -fx-background-color: linear-gradient(to right, #1f5238, #3b8a5a);
 }
 
 .root .list-item:disabled {
-    -fx-background-color: #626367;
-    -fx-border-color: #626367;
+    -fx-background-color: #3a4a40;
+    -fx-border-color: #3a4a40;
 }
 
 .root .tab-pane > .tab-header-area > .headers-region {
@@ -171,11 +173,11 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 }
 
 .root .wallet-subtabs > .tab-header-area > .headers-region > .tab {
-    -fx-background-color: derive(#2284bb, 32%);
+    -fx-background-color: derive(#1f5238, 32%);
 }
 
 .root .wallet-subtabs > .tab-header-area > .headers-region > .tab:selected {
-    -fx-background-color: #2284bb;
+    -fx-background-color: #1f5238;
 }
 
 #inputsPie .default-color0.chart-pie {
@@ -307,7 +309,7 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 }
 
 .root .placeholder .hyperlink {
-    -fx-text-fill: derive(#1e88cf, 20%);
+    -fx-text-fill: derive(#3f9a5f, 20%);
 }
 
 .root .box-overlay {
@@ -344,11 +346,11 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 }
 
 .root .hyperlink {
-    -fx-text-fill: #229df5;
+    -fx-text-fill: #6fcf8a;
 }
 
 .root .hyperlink:visited {
-    -fx-text-fill: #229df5;
+    -fx-text-fill: #6fcf8a;
 }
 
 #grid .spreadsheet-cell.selection {
@@ -364,15 +366,15 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 }
 
 .root .block-confirmed .block-unused {
-    -fx-fill: #5a5a65;
+    -fx-fill: #3f5548;
 }
 
 .root .block-confirmed .block-top {
-    -fx-fill: #474c5e;
+    -fx-fill: #2f4a3a;
 }
 
 .root .block-confirmed .block-left {
-    -fx-fill: #3c4055;
+    -fx-fill: #263d30;
 }
 
 .root .block-unconfirmed .block-top {
@@ -401,4 +403,22 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 
 .root.chunk-addresses .tree-table-view .tree-table-row-cell:selected .address-chunk.alternate {
     -fx-fill: derive(-fx-selection-bar-text, -20%);
+}
+
+
+.toggle-switch:selected .thumb-area {
+    -fx-background-color: linear-gradient(to bottom, derive(-fx-text-box-border, -20%), derive(-fx-text-box-border, -30%)), linear-gradient(to bottom, #4fae70, #3f9a5f);
+    -fx-background-insets: 0, 1;
+}
+
+.button:default {
+    -fx-text-fill: white;
+}
+
+.root .title-area {
+    -fx-border-color: #2c4536;
+}
+
+.root .tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: -fx-outer-border, #142019;
 }
