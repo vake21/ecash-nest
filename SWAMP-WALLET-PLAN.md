@@ -65,10 +65,10 @@ previous interval's last header time (see HeaderChainState).
 - v1: no RBF/CPFP on deposits; withdrawals out of scope (they start in the sidechain's wallet).
 
 **Step 3 done (2026-12-03).** Core in drongo `drivechain/`; app side in `sparrow/drivechain/` (EnforcerClient,
-DepositService, DepositDialog, DepositLabels), Tools > Deposit to Sidechain. Enforcer URL: `enforcerUrl` in the config
+DepositService, `wallet/DepositController`, DepositLabels), the "Deposit to Sidechain" side tab. Enforcer URL: `enforcerUrl` in the config
 file (no settings screen). A stale treasury stops the broadcast and asks for the deposit to be created again.
 Read-only mainnet check: all 8 usable slots' treasuries agreed between enforcer and server; an unsigned Thunder deposit
-was built on the live treasury with a made-up coin. Left for step 4 (regtest): clicking through the dialog with a funded
+was built on the live treasury with a made-up coin. Left for step 4 (regtest): clicking through the tab with a funded
 wallet, signing in the app, the broadcast re-check, acceptance by node and enforcer.
 
 ### 4. ECX Signer interoperability (QR)

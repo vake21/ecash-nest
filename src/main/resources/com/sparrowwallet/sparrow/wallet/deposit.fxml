@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import tornadofx.control.Form?>
+<?import tornadofx.control.Fieldset?>
+<?import tornadofx.control.Field?>
+
+<BorderPane stylesheets="@receive.css, @wallet.css, @../general.css" styleClass="wallet-pane" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.sparrowwallet.sparrow.wallet.DepositController">
+    <padding>
+        <Insets left="25.0" right="25.0" top="25.0" bottom="25.0" />
+    </padding>
+    <center>
+        <VBox spacing="10">
+            <Form fx:id="depositForm">
+                <Fieldset inputGrow="ALWAYS" text="Deposit to Sidechain" styleClass="header">
+                    <Label wrapText="true" text="Move ECX from this wallet to a sidechain. Get a deposit address from the sidechain's own wallet." />
+                    <Field text="Address:">
+                        <TextField fx:id="address" styleClass="address-text-field" promptText="s9_address_checksum" HBox.hgrow="ALWAYS" />
+                        <Button text="Scan QR" onAction="#scan" />
+                    </Field>
+                    <Field text="Sidechain:">
+                        <Label fx:id="sidechain" />
+                    </Field>
+                    <Field text="Amount:">
+                        <TextField fx:id="amount" maxWidth="180" />
+                        <Label fx:id="unitLabel" />
+                        <ToggleButton fx:id="max" text="Max" />
+                        <Region HBox.hgrow="ALWAYS" />
+                    </Field>
+                    <Field text="Fee rate:">
+                        <TextField fx:id="feeRate" maxWidth="80" />
+                        <Label text="sats/vB" />
+                        <Region HBox.hgrow="ALWAYS" />
+                    </Field>
+                </Fieldset>
+            </Form>
+            <Label fx:id="status" wrapText="true" minHeight="40" />
+        </VBox>
+    </center>
+    <bottom>
+        <HBox alignment="CENTER_RIGHT" spacing="20">
+            <Button fx:id="clearButton" text="Clear" onAction="#clear" prefWidth="140" />
+            <Button fx:id="createButton" text="Create Deposit" onAction="#create" prefWidth="170" />
+        </HBox>
+    </bottom>
+</BorderPane>

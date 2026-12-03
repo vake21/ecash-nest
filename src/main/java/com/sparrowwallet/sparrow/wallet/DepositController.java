@@ -1,4 +1,4 @@
-package com.sparrowwallet.sparrow.drivechain;
+package com.sparrowwallet.sparrow.wallet;
 
 import com.sparrowwallet.drongo.BitcoinUnit;
 import com.sparrowwallet.drongo.drivechain.DepositAddress;
@@ -8,29 +8,32 @@ import com.sparrowwallet.drongo.drivechain.Treasury;
 import com.sparrowwallet.drongo.policy.PolicyType;
 import com.sparrowwallet.drongo.protocol.Transaction;
 import com.sparrowwallet.drongo.wallet.*;
+import com.google.common.eventbus.Subscribe;
 import com.sparrowwallet.sparrow.AppServices;
+import com.sparrowwallet.sparrow.EventManager;
+import com.sparrowwallet.sparrow.drivechain.DepositService;
+import com.sparrowwallet.sparrow.event.*;
 import com.sparrowwallet.sparrow.UnitFormat;
 import com.sparrowwallet.sparrow.control.CoinTextFormatter;
-import com.sparrowwallet.sparrow.control.DialogImage;
 import com.sparrowwallet.sparrow.control.QRScanDialog;
 import com.sparrowwallet.sparrow.io.Config;
-import com.sparrowwallet.sparrow.wallet.WalletForm;
 import javafx.application.Platform;
 import javafx.concurrent.Service;
 import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
-import javafx.geometry.Insets;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
 import javafx.scene.control.*;
-import javafx.scene.layout.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
-import java.util.List;
-import java.util.Optional;
+import java.math.RoundingMode;
+import java.net.URL;
+import java.util.*;
 
-public class DepositDialog extends Dialog<WalletTransaction> {
-    private static final Logger log = LoggerFactory.getLogger(DepositDialog.class);
+public class DepositController extends WalletFormController implements Initializable {
+    private static final Logger log = LoggerFactory.getLogger(DepositController.class);
 
     //Covers the treasury input, which Sparrow's coin selection does not otherwise know about
     private static final double TREASURY_INPUT_VBYTES = 41.25;
@@ -38,87 +41,78 @@ public class DepositDialog extends Dialog<WalletTransaction> {
 
     private static final long MIN_DEPOSIT = 1000L;
 
-    private final WalletForm walletForm;
-    private final UnitFormat format;
-    private final BitcoinUnit unit;
-    private final TextField address = new TextField();
-    private final TextField amount = new TextField();
-    private final ToggleButton max = new ToggleButton("Max");
-    private final TextField feeRate = new TextField();
-    private final Label sidechain = new Label();
-    private final Label status = new Label();
-    private final Button createButton;
+    @FXML
+    private TextField address;
+
+    @FXML
+    private Label sidechain;
+
+    @FXML
+    private TextField amount;
+
+    @FXML
+    private Label unitLabel;
+
+    @FXML
+    private ToggleButton max;
+
+    @FXML
+    private TextField feeRate;
+
+    @FXML
+    private Label status;
+
+    @FXML
+    private Button clearButton;
+
+    @FXML
+    private Button createButton;
+
+    private UnitFormat format;
+    private BitcoinUnit unit;
     private boolean working;
-    private WalletTransaction result;
 
-    public DepositDialog(WalletForm walletForm) {
-        this.walletForm = walletForm;
-        this.format = Config.get().getUnitFormat() == null ? UnitFormat.DOT : Config.get().getUnitFormat();
-        BitcoinUnit configUnit = Config.get().getBitcoinUnit();
-        this.unit = configUnit == null || configUnit == BitcoinUnit.AUTO ? walletForm.getWallet().getAutoUnit() : configUnit;
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+        EventManager.get().register(this);
+    }
 
-        DialogPane dialogPane = getDialogPane();
-        dialogPane.getStylesheets().add(AppServices.class.getResource("general.css").toExternalForm());
-        AppServices.setStageIcon(dialogPane.getScene().getWindow());
-        setTitle("Deposit to Sidechain");
-        dialogPane.setHeaderText("Move ECX from this wallet to a sidechain.\nGet a deposit address from the sidechain's own wallet.");
-        dialogPane.setGraphic(new DialogImage(DialogImage.Type.SPARROW));
-
-        address.setPromptText("s9_address_checksum");
-        address.getStyleClass().add("fixed-width");
-        HBox.setHgrow(address, Priority.ALWAYS);
-        Button scan = new Button("Scan QR");
-        scan.setOnAction(_ -> scan());
-        amount.setTextFormatter(new CoinTextFormatter(format, unit));
-        amount.setMaxWidth(180);
+    @Override
+    public void initializeView() {
+        updateUnit(Config.get().getUnitFormat(), Config.get().getBitcoinUnit());
         max.selectedProperty().addListener((_, _, selected) -> {
             amount.setDisable(selected);
             update();
         });
-        feeRate.setMaxWidth(80);
-        feeRate.setText(BigDecimal.valueOf(Math.max(AppServices.getDefaultFeeRate(), AppServices.getMinimumRelayFeeRate())).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString());
-        status.setWrapText(true);
-        status.setMinHeight(54);
-        status.setPrefWidth(480);
-
-        GridPane grid = new GridPane();
-        grid.setHgap(12);
-        grid.setVgap(12);
-        grid.setPadding(new Insets(20, 20, 5, 20));
-        ColumnConstraints labels = new ColumnConstraints(110);
-        ColumnConstraints fields = new ColumnConstraints();
-        fields.setHgrow(Priority.ALWAYS);
-        grid.getColumnConstraints().addAll(labels, fields);
-        grid.addRow(0, new Label("Deposit address:"), new HBox(8, address, scan));
-        grid.addRow(1, new Label("Sidechain:"), sidechain);
-        grid.addRow(2, new Label("Amount:"), new HBox(8, amount, new Label(unit == BitcoinUnit.BTC ? "ECX" : "sats") {{ setMinHeight(26); }}, max));
-        grid.addRow(3, new Label("Fee rate:"), new HBox(8, feeRate, new Label("sats/vB") {{ setMinHeight(26); }}));
-        grid.add(status, 0, 4, 2, 1);
-        dialogPane.setContent(grid);
-        dialogPane.setPrefWidth(660);
-
-        ButtonType createType = new ButtonType("Create Deposit", ButtonBar.ButtonData.OK_DONE);
-        dialogPane.getButtonTypes().addAll(ButtonType.CANCEL, createType);
-        createButton = (Button)dialogPane.lookupButton(createType);
-        createButton.addEventFilter(ActionEvent.ACTION, event -> {
-            if(result == null) {
-                event.consume();
-                create();
-            }
-        });
+        feeRate.setText(getInitialFeeRate());
 
         address.textProperty().addListener((_, _, _) -> update());
         amount.textProperty().addListener((_, _, _) -> update());
         feeRate.textProperty().addListener((_, _, _) -> update());
-        setResultConverter(buttonType -> buttonType == createType ? result : null);
-        AppServices.moveToActiveWindowScreen(this);
         update();
-        Platform.runLater(address::requestFocus);
     }
 
-    private void scan() {
+    private String getInitialFeeRate() {
+        double rate = Math.max(AppServices.getDefaultFeeRate(), AppServices.getMinimumRelayFeeRate());
+        return BigDecimal.valueOf(rate).setScale(2, RoundingMode.CEILING).stripTrailingZeros().toPlainString();
+    }
+
+    private void updateUnit(UnitFormat unitFormat, BitcoinUnit bitcoinUnit) {
+        Long sats = unit == null ? null : getAmount();
+        format = unitFormat == null ? UnitFormat.DOT : unitFormat;
+        unit = bitcoinUnit == null || bitcoinUnit == BitcoinUnit.AUTO ? getWalletForm().getWallet().getAutoUnit() : bitcoinUnit;
+        amount.setText("");
+        amount.setTextFormatter(new CoinTextFormatter(format, unit));
+        unitLabel.setText(unit == BitcoinUnit.BTC ? "ECX" : "sats");
+        if(sats != null) {
+            amount.setText(unit == BitcoinUnit.BTC ? format.formatBtcValue(sats) : format.formatSatsValue(sats));
+        }
+    }
+
+    @FXML
+    private void scan(ActionEvent event) {
         QRScanDialog qrScanDialog = new QRScanDialog();
-        qrScanDialog.initOwner(getDialogPane().getScene().getWindow());
+        qrScanDialog.initOwner(address.getScene().getWindow());
         qrScanDialog.showAndWait().ifPresent(scanned -> {
             if(scanned.payload != null) {
                 address.setText(scanned.payload.trim());
@@ -126,6 +120,15 @@ public class DepositDialog extends Dialog<WalletTransaction> {
                 AppServices.showErrorDialog("Error scanning QR", scanned.exception.getMessage());
             }
         });
+    }
+
+    @FXML
+    private void clear(ActionEvent event) {
+        address.clear();
+        max.setSelected(false);
+        amount.setText("");
+        feeRate.setText(getInitialFeeRate());
+        update();
     }
 
     private void update() {
@@ -154,6 +157,11 @@ public class DepositDialog extends Dialog<WalletTransaction> {
         if(!working) {
             status.setText(message);
         }
+        if(!working && !AppServices.isConnected()) {
+            status.setText("Connect to a server to make a deposit.");
+            valid = false;
+        }
+        clearButton.setDisable(working);
         createButton.setDisable(!valid || working);
     }
 
@@ -184,10 +192,13 @@ public class DepositDialog extends Dialog<WalletTransaction> {
         max.setDisable(working);
         feeRate.setDisable(working);
         update();
-        status.setText(message);
+        if(!message.isEmpty()) {
+            status.setText(message);
+        }
     }
 
-    private void create() {
+    @FXML
+    private void create(ActionEvent event) {
         DepositAddress depositAddress = DepositAddress.fromString(address.getText());
         boolean sendMax = max.isSelected();
         long sats = sendMax ? MIN_DEPOSIT : getAmount();
@@ -201,19 +212,26 @@ public class DepositDialog extends Dialog<WalletTransaction> {
     }
 
     private void build(DepositAddress depositAddress, DepositService.SidechainState state, long sats, boolean sendMax, double rate) {
-        Wallet wallet = walletForm.getWallet();
+        Wallet wallet = getWalletForm().getWallet();
         BuildService buildService = new BuildService(wallet, depositAddress, state.treasury().orElse(null), sats, sendMax, rate);
         buildService.setOnSucceeded(_ -> {
             WalletTransaction walletTransaction = buildService.getValue();
             setWorking(false, "");
             if(confirm(depositAddress, state, walletTransaction)) {
-                result = walletTransaction;
-                createButton.setDisable(false);
-                createButton.fire();
+                open(walletTransaction);
             }
         });
         buildService.setOnFailed(_ -> failed(buildService.getException()));
         buildService.start();
+    }
+
+    private void open(WalletTransaction walletTransaction) {
+        Set<WalletNode> nodes = new LinkedHashSet<>(walletTransaction.getSelectedUtxos().values());
+        nodes.addAll(walletTransaction.getChangeMap().keySet());
+        getWalletForm().addWalletTransactionNodes(nodes);
+        getWalletForm().setCreatedWalletTransaction(walletTransaction);
+        EventManager.get().post(new ViewPSBTEvent(createButton.getScene().getWindow(), walletTransaction.getPayments().getFirst().getLabel(), null, walletTransaction.createPSBT()));
+        clear(null);
     }
 
     private void failed(Throwable e) {
@@ -233,6 +251,28 @@ public class DepositDialog extends Dialog<WalletTransaction> {
         ButtonType proceed = new ButtonType("Create Transaction", ButtonBar.ButtonData.OK_DONE);
         Optional<ButtonType> choice = AppServices.showAlertDialog("Review Deposit", text, Alert.AlertType.CONFIRMATION, back, proceed);
         return choice.isPresent() && choice.get() == proceed;
+    }
+
+    @Subscribe
+    public void unitFormatChanged(UnitFormatChangedEvent event) {
+        updateUnit(event.getUnitFormat(), event.getBitcoinUnit());
+        update();
+    }
+
+    @Subscribe
+    public void bitcoinUnitChanged(BitcoinUnitChangedEvent event) {
+        updateUnit(Config.get().getUnitFormat(), event.getBitcoinUnit());
+        update();
+    }
+
+    @Subscribe
+    public void connection(ConnectionEvent event) {
+        Platform.runLater(this::update);
+    }
+
+    @Subscribe
+    public void disconnection(DisconnectionEvent event) {
+        Platform.runLater(this::update);
     }
 
     private static class BuildService extends Service<WalletTransaction> {

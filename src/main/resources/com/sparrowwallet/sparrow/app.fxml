@@ -155,6 +155,7 @@
                             <MenuItem mnemonicParsing="false" text="Transactions" accelerator="Shortcut+1" userData="TRANSACTIONS" onAction="#goToFunction"/>
                             <MenuItem mnemonicParsing="false" text="Send" accelerator="Shortcut+2" userData="SEND" onAction="#goToFunction"/>
                             <MenuItem mnemonicParsing="false" text="Receive" accelerator="Shortcut+3" userData="RECEIVE" onAction="#goToFunction"/>
+                            <MenuItem mnemonicParsing="false" text="Deposit to Sidechain" accelerator="Shortcut+Shift+D" userData="DEPOSIT" onAction="#goToFunction"/>
                             <MenuItem mnemonicParsing="false" text="Addresses" accelerator="Shortcut+4" userData="ADDRESSES" onAction="#goToFunction"/>
                             <MenuItem mnemonicParsing="false" text="UTXOs" accelerator="Shortcut+5" userData="UTXOS" onAction="#goToFunction"/>
                             <MenuItem mnemonicParsing="false" text="Settings" accelerator="Shortcut+6" userData="SETTINGS" onAction="#goToFunction"/>
@@ -164,7 +165,6 @@
                 </Menu>
                 <Menu fx:id="toolsMenu" mnemonicParsing="false" text="Tools">
                     <MenuItem mnemonicParsing="false" text="Sign/Verify Message" accelerator="Shortcut+M" onAction="#signVerifyMessage"/>
-                    <MenuItem fx:id="drivechainDeposit" mnemonicParsing="false" text="Deposit to Sidechain" accelerator="Shortcut+Shift+D" onAction="#drivechainDeposit"/>
                     <MenuItem fx:id="sendToMany" mnemonicParsing="false" text="Send To Many" onAction="#sendToMany"/>
                     <MenuItem fx:id="sweepPrivateKey" mnemonicParsing="false" text="Sweep Private Key" onAction="#sweepPrivateKey"/>
                     <SeparatorMenuItem />

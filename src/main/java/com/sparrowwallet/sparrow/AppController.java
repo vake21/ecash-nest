@@ -16,7 +16,6 @@ import com.sparrowwallet.drongo.wallet.*;
 import com.sparrowwallet.hummingbird.UR;
 import com.sparrowwallet.hummingbird.registry.CryptoPSBT;
 import com.sparrowwallet.sparrow.drivechain.DepositLabels;
-import com.sparrowwallet.sparrow.drivechain.DepositDialog;
 import com.sparrowwallet.sparrow.control.*;
 import com.sparrowwallet.sparrow.event.*;
 import com.sparrowwallet.sparrow.glyphfont.FontAwesome5;
@@ -201,9 +200,6 @@ public class AppController implements Initializable {
 
     @FXML
     private Menu goToMenu;
-
-    @FXML
-    private MenuItem drivechainDeposit;
 
     @FXML
     private MenuItem sendToMany;
@@ -464,7 +460,6 @@ public class AppController implements Initializable {
         searchWallet.disableProperty().bind(exportWallet.disableProperty());
         refreshWallet.disableProperty().bind(Bindings.or(exportWallet.disableProperty(), Bindings.or(serverToggle.disableProperty(), AppServices.onlineProperty().not())));
         sendToMany.disableProperty().bind(exportWallet.disableProperty());
-        drivechainDeposit.disableProperty().bind(Bindings.or(exportWallet.disableProperty(), AppServices.onlineProperty().not()));
         goToMenu.getItems().forEach(item -> item.disableProperty().bind(exportWallet.disableProperty()));
         sweepPrivateKey.disableProperty().bind(Bindings.or(serverToggle.disableProperty(), AppServices.onlineProperty().not()));
         showPayNym.setDisable(true);
@@ -1549,21 +1544,6 @@ public class AppController implements Initializable {
 
         messageSignDialog.initOwner(rootStack.getScene().getWindow());
         messageSignDialog.showAndWait();
-    }
-
-    public void drivechainDeposit(ActionEvent event) {
-        WalletForm selectedWalletForm = getSelectedWalletForm();
-        if(selectedWalletForm != null && selectedWalletForm.getWallet().isValid() && !selectedWalletForm.isLocked()) {
-            DepositDialog dialog = new DepositDialog(selectedWalletForm);
-            dialog.initOwner(rootStack.getScene().getWindow());
-            dialog.showAndWait().ifPresent(walletTransaction -> {
-                Set<WalletNode> nodes = new LinkedHashSet<>(walletTransaction.getSelectedUtxos().values());
-                nodes.addAll(walletTransaction.getChangeMap().keySet());
-                selectedWalletForm.addWalletTransactionNodes(nodes);
-                selectedWalletForm.setCreatedWalletTransaction(walletTransaction);
-                EventManager.get().post(new ViewPSBTEvent(rootStack.getScene().getWindow(), walletTransaction.getPayments().getFirst().getLabel(), null, walletTransaction.createPSBT()));
-            });
-        }
     }
 
     public void sendToMany(ActionEvent event) {
