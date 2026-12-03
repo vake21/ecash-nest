@@ -14,6 +14,7 @@ THIRD-PARTY MATERIAL IN THIS REPOSITORY
   Liberation Sans 2.1.5 font  SIL OFL 1.1       licenses/OFL-LiberationSans.txt
   Font Awesome 5 Free fonts   SIL OFL 1.1       licenses/FontAwesome-Free.txt
   bwt native libraries        MIT               licenses/MIT-bwt.txt (these builds come from Sparrow; they also contain Rust libraries under their own licences)
+  Ripemd160.java (drongo)     MIT               licenses/MIT-ProjectNayuki.txt
   Source files derived from other projects keep their own copyright headers (Apache-2.0 or MIT).
   Alligator reference photo   Public domain     src/main/deploy/artwork/README.md
 Logos of hardware wallets, explorers and other services belong to their owners and are used only to identify them.
