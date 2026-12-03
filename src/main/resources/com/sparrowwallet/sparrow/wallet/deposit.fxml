@@ -20,7 +20,7 @@
                         <TextField fx:id="address" styleClass="address-text-field" promptText="s9_address_checksum" HBox.hgrow="ALWAYS" />
                         <Button text="Scan QR" onAction="#scan" />
                     </Field>
-                    <Field text="Sidechain:">
+                    <Field fx:id="sidechainField" text="Sidechain:">
                         <Label fx:id="sidechain" />
                     </Field>
                     <Field text="Amount:">

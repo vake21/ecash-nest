@@ -25,6 +25,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import org.slf4j.Logger;
+import tornadofx.control.Field;
 import org.slf4j.LoggerFactory;
 
 import java.math.BigDecimal;
@@ -43,6 +44,9 @@ public class DepositController extends WalletFormController implements Initializ
 
     @FXML
     private TextField address;
+
+    @FXML
+    private Field sidechainField;
 
     @FXML
     private Label sidechain;
@@ -79,6 +83,10 @@ public class DepositController extends WalletFormController implements Initializ
 
     @Override
     public void initializeView() {
+        //Shown once the address says which sidechain it is for
+        sidechainField.managedProperty().bind(sidechainField.visibleProperty());
+        sidechainField.visibleProperty().bind(sidechain.textProperty().isNotEmpty());
+
         updateUnit(Config.get().getUnitFormat(), Config.get().getBitcoinUnit());
         max.selectedProperty().addListener((_, _, selected) -> {
             amount.setDisable(selected);
