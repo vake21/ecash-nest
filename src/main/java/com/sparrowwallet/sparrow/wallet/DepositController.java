@@ -6,6 +6,8 @@ import com.sparrowwallet.drongo.drivechain.DepositPayment;
 import com.sparrowwallet.drongo.drivechain.Drivechain;
 import com.sparrowwallet.drongo.drivechain.Treasury;
 import com.sparrowwallet.drongo.policy.PolicyType;
+import com.sparrowwallet.drongo.protocol.Script;
+import com.sparrowwallet.drongo.protocol.Sha256Hash;
 import com.sparrowwallet.drongo.protocol.Transaction;
 import com.sparrowwallet.drongo.wallet.*;
 import com.google.common.eventbus.Subscribe;
@@ -90,6 +92,9 @@ public class DepositController extends WalletFormController implements Initializ
         updateUnit(Config.get().getUnitFormat(), Config.get().getBitcoinUnit());
         max.selectedProperty().addListener((_, _, selected) -> {
             amount.setDisable(selected);
+            if(!selected) {
+                amount.setText("");
+            }
             update();
         });
         feeRate.setText(getInitialFeeRate());
@@ -139,8 +144,46 @@ public class DepositController extends WalletFormController implements Initializ
         update();
     }
 
+    /**
+     * Shows the most that can be deposited, which is worked out again from the current treasury when the deposit is created
+     *
+     * @return the reason there is nothing to deposit, or null
+     */
+    private String updateMax() {
+        Double rate = getFeeRate();
+        if(!max.isSelected() || working || rate == null || rate < AppServices.getMinimumRelayFeeRate()) {
+            return null;
+        }
+
+        DepositAddress depositAddress;
+        try {
+            depositAddress = DepositAddress.fromString(address.getText());
+        } catch(IllegalArgumentException e) {
+            depositAddress = null;
+        }
+
+        String text = "";
+        String message = null;
+        try {
+            long sats = getMaxDeposit(getWalletForm().getWallet(), depositAddress, rate, AppServices.getMinimumRelayFeeRate(), AppServices.getCurrentBlockHeight(),
+                    Config.get().isGroupByAddress(), Config.get().isIncludeMempoolOutputs());
+            text = unit == BitcoinUnit.BTC ? format.formatBtcValue(sats) : format.formatSatsValue(sats);
+        } catch(InsufficientFundsException e) {
+            message = "There is not enough ECX available in this wallet to make a deposit.";
+        } catch(IllegalArgumentException | IllegalStateException e) {
+            log.warn("Could not work out the maximum deposit", e);
+            message = e.getMessage();
+        }
+
+        if(!amount.getText().equals(text)) {
+            amount.setText(text);
+        }
+        return message;
+    }
+
     private void update() {
-        String message = "";
+        String maxMessage = updateMax();
+        String message = maxMessage == null ? "" : maxMessage;
         sidechain.setText("");
         boolean valid = false;
         if(!address.getText().isBlank()) {
@@ -155,7 +198,7 @@ public class DepositController extends WalletFormController implements Initializ
                     message = "The minimum deposit is " + format.formatSatsValue(MIN_DEPOSIT) + " sats.";
                 } else if(rate == null || rate < AppServices.getMinimumRelayFeeRate()) {
                     message = "The fee rate must be at least " + AppServices.getMinimumRelayFeeRate() + " sats/vB.";
-                } else {
+                } else if(maxMessage == null) {
                     valid = true;
                 }
             } catch(IllegalArgumentException e) {
@@ -274,6 +317,13 @@ public class DepositController extends WalletFormController implements Initializ
     }
 
     @Subscribe
+    public void walletHistoryChanged(WalletHistoryChangedEvent event) {
+        if(event.getWallet().equals(getWalletForm().getWallet()) && max.isSelected()) {
+            update();
+        }
+    }
+
+    @Subscribe
     public void connection(ConnectionEvent event) {
         Platform.runLater(this::update);
     }
@@ -310,6 +360,20 @@ public class DepositController extends WalletFormController implements Initializ
                 }
             };
         }
+    }
+
+    /**
+     * The treasury affects only the size of the transaction, so any one will do, as will any address of a typical length if there is not one yet
+     */
+    static long getMaxDeposit(Wallet wallet, DepositAddress depositAddress, double rate, double minRelayFeeRate, Integer blockHeight,
+                              boolean groupByAddress, boolean includeMempoolOutputs) throws InsufficientFundsException {
+        DepositAddress address = depositAddress == null ? new DepositAddress(9, "1".repeat(28)) : depositAddress;
+        Transaction transaction = new Transaction();
+        transaction.addInput(Sha256Hash.ZERO_HASH, 0, new Script(new byte[0]));
+        transaction.addOutput(1, Drivechain.getTreasuryScript(address.slot()));
+        Treasury treasury = new Treasury(address.slot(), transaction, 0);
+        return createDeposit(wallet, address, treasury, MIN_DEPOSIT, true, rate, minRelayFeeRate, blockHeight, groupByAddress, includeMempoolOutputs)
+                .getPayments().getFirst().getAmount();
     }
 
     static WalletTransaction createDeposit(Wallet wallet, DepositAddress depositAddress, Treasury treasury, long sats, boolean sendMax, double rate, double minRelayFeeRate,
