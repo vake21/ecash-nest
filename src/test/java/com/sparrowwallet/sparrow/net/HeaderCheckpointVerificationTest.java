@@ -116,7 +116,7 @@ public class HeaderCheckpointVerificationTest {
             reader.start();
 
             ElectrumServerRpc rpc = new SimpleElectrumServerRpc();
-            rpc.getServerVersion(transport, "Sparrow", ElectrumServer.SUPPORTED_VERSIONS);
+            rpc.getServerVersion(transport, "Swamp Wallet", ElectrumServer.SUPPORTED_VERSIONS);
 
             //The last pin must be buried, which is established by the server having the headers above it rather than by its announced tip
             int maxHeight = checkpoints.getMaxHeight();

@@ -11,8 +11,7 @@ import java.net.URL;
 import java.util.Locale;
 
 public enum BlockExplorer {
-    MEMPOOL_SPACE("https://mempool.space"),
-    BLOCKSTREAM_INFO("https://blockstream.info"),
+    ECASH_NINJA("https://explorer.ecash.ninja"),
     NONE("http://none");
 
     private static final Logger log = LoggerFactory.getLogger(BlockExplorer.class);

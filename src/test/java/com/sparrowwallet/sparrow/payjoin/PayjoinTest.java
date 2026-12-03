@@ -83,7 +83,7 @@ public class PayjoinTest {
             try {
                 //A watch-only wallet, so that the change output can be looked up before the request is sent
                 Wallet wallet = OutputDescriptor.getOutputDescriptor("wpkh([d34db33f/84h/0h/0h]" + WATCH_ONLY_XPUB + "/0/*)").toWallet();
-                BitcoinURI payjoinURI = new BitcoinURI("bitcoin:" + ScriptType.P2WPKH.getAddress(PAYMENT_KEY.getPubKeyHash()) + "?pj=http://" + RECEIVER_ONION + "/pj");
+                BitcoinURI payjoinURI = new BitcoinURI("ecx:" + ScriptType.P2WPKH.getAddress(PAYMENT_KEY.getPubKeyHash()) + "?pj=http://" + RECEIVER_ONION + "/pj");
                 Payjoin payjoin = new Payjoin(payjoinURI, wallet, getOriginalPSBT());
                 PayjoinReceiverException thrown = Assertions.assertTimeoutPreemptively(Duration.ofSeconds(20),
                         () -> Assertions.assertThrows(PayjoinReceiverException.class, () -> payjoin.requestPayjoinPSBT(true)));
@@ -238,7 +238,7 @@ public class PayjoinTest {
     private Payjoin getPayjoin(PSBT original, ScriptType scriptType) throws Exception {
         Wallet wallet = new Wallet();
         wallet.setScriptType(scriptType);
-        BitcoinURI payjoinURI = new BitcoinURI("bitcoin:" + ScriptType.P2WPKH.getAddress(PAYMENT_KEY.getPubKeyHash()) + "?pj=https://payjoin.example.com/pj");
+        BitcoinURI payjoinURI = new BitcoinURI("ecx:" + ScriptType.P2WPKH.getAddress(PAYMENT_KEY.getPubKeyHash()) + "?pj=https://payjoin.example.com/pj");
 
         return new Payjoin(payjoinURI, wallet, original);
     }

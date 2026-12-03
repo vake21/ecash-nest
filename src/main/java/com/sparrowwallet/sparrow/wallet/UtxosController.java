@@ -133,7 +133,7 @@ public class UtxosController extends WalletFormController implements Initializab
                 }
 
                 if(unit.equals(BitcoinUnit.BTC)) {
-                    sendSelected.setText("Send Selected (" + format.formatBtcValue(selectedTotal) + " BTC)");
+                    sendSelected.setText("Send Selected (" + format.formatBtcValue(selectedTotal) + " ECX)");
                 } else {
                     sendSelected.setText("Send Selected (" + format.formatSatsValue(selectedTotal) + " sats)");
                 }

@@ -10,7 +10,7 @@ import java.util.List;
 
 @Parameters(separators = "=")
 public class Args {
-    @Parameter(names = { "--dir", "-d" }, description = "Path to Sparrow home folder")
+    @Parameter(names = { "--dir", "-d" }, description = "Path to Swamp Wallet home folder")
     public String dir;
 
     @Parameter(names = { "--network", "-n" }, description = "Network to use")

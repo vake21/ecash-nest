@@ -19,12 +19,13 @@ import java.io.File;
 import java.util.*;
 
 public class SparrowWallet {
-    public static final String APP_ID = "sparrow";
-    public static final String APP_NAME = "Sparrow";
+    public static final String APP_ID = "swampwallet";
+    public static final String APP_NAME = "Swamp Wallet";
+    public static final String APP_DIR = "SwampWallet";
     public static final String APP_VERSION = "2.5.7";
     public static final String APP_VERSION_SUFFIX = "";
-    public static final String APP_HOME_PROPERTY = ApplicationDir.getHomeProperty(APP_NAME);
-    public static final String NETWORK_ENV_PROPERTY = "SPARROW_NETWORK";
+    public static final String APP_HOME_PROPERTY = ApplicationDir.getHomeProperty(APP_DIR);
+    public static final String NETWORK_ENV_PROPERTY = "SWAMPWALLET_NETWORK";
     public static final String JPACKAGE_APP_PATH = "jpackage.app-path";
 
     private static Instance instance;
@@ -40,7 +41,7 @@ public class SparrowWallet {
         }
 
         Args args = new Args();
-        JCommander jCommander = JCommander.newBuilder().addObject(args).programName(APP_NAME.toLowerCase(Locale.ROOT)).acceptUnknownOptions(true).build();
+        JCommander jCommander = JCommander.newBuilder().addObject(args).programName(APP_DIR.toLowerCase(Locale.ROOT)).acceptUnknownOptions(true).build();
         try {
             jCommander.parse(argv);
             Optional<String> unknownOption = jCommander.getUnknownOptions().stream().filter(arg -> arg.startsWith("-")).findFirst();
@@ -69,7 +70,7 @@ public class SparrowWallet {
         }
 
         if(args.version) {
-            System.out.println("Sparrow Wallet " + APP_VERSION);
+            System.out.println(APP_NAME + " " + APP_VERSION);
             System.exit(0);
         }
 
@@ -79,7 +80,7 @@ public class SparrowWallet {
 
         if(args.dir != null) {
             System.setProperty(APP_HOME_PROPERTY, args.dir);
-            getLogger().info("Using configured Sparrow home folder of " + args.dir);
+            getLogger().info("Using configured Swamp Wallet home folder of " + args.dir);
         }
 
         if(args.network != null) {
@@ -97,24 +98,9 @@ public class SparrowWallet {
 
         Storage.logApplicationDirs();
 
-        File testnetFlag = new File(Storage.getConfigHome(), "network-" + Network.TESTNET.getName());
-        if(testnetFlag.exists()) {
-            Network.set(Network.TESTNET);
-        }
-
-        File testnet4Flag = new File(Storage.getConfigHome(), "network-" + Network.TESTNET4.getName());
-        if(testnet4Flag.exists()) {
-            Network.set(Network.TESTNET4);
-        }
-
-        File testnet5Flag = new File(Storage.getConfigHome(), "network-" + Network.TESTNET5.getName());
-        if(testnet5Flag.exists()) {
-            Network.set(Network.TESTNET5);
-        }
-
-        File signetFlag = new File(Storage.getConfigHome(), "network-" + Network.SIGNET.getName());
-        if(signetFlag.exists()) {
-            Network.set(Network.SIGNET);
+        if(Network.get() != Network.MAINNET && Network.get() != Network.REGTEST) {
+            System.err.println("Unsupported network: " + Network.get());
+            System.exit(1);
         }
 
         if(Network.get() != Network.MAINNET) {
@@ -152,7 +138,7 @@ public class SparrowWallet {
         } catch(UnsupportedOperationException e) {
             Drongo.removeRootLogAppender("STDOUT");
             getLogger().error("Unable to launch application", e);
-            System.out.println("No display detected. Use Sparrow Server on a headless (no display) system.");
+            System.out.println("No display detected. Use Swamp Wallet Server on a headless (no display) system.");
 
             try {
                 if(instance != null) {

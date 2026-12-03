@@ -280,7 +280,7 @@ public class ServerSettingsController extends SettingsDetailController {
             Stage window = new Stage();
 
             DirectoryChooser directorChooser = new DirectoryChooser();
-            directorChooser.setTitle("Select Bitcoin Core Data Directory");
+            directorChooser.setTitle("Select ECX node Data Directory");
             directorChooser.setInitialDirectory(config.getCoreDataDir() != null ? config.getCoreDataDir() : new File(System.getProperty("user.home")));
 
             File dataDir = directorChooser.showDialog(window);
@@ -738,11 +738,11 @@ public class ServerSettingsController extends SettingsDetailController {
             reason = tlsServerException.getMessage() + "\n\n" + reason;
         } else if(exception instanceof ProxyServerException) {
             reason += ". Check if the proxy server is running.";
-        } else if(reason != null && (reason.contains("Check if Bitcoin Core is running") || reason.contains("Could not connect to Bitcoin Core RPC"))) {
-            reason += "\n\nSee https://sparrowwallet.com/docs/connect-node.html";
+        } else if(reason != null && (reason.contains("Check if ECX node is running") || reason.contains("Could not connect to ECX node RPC"))) {
+            reason += "";
         } else if(reason != null && (reason.startsWith("Cannot connect to hidden service"))) {
             reason += " on the server. Check that the onion address and port are correct, and that both Tor and the Electrum server are running on the node. Usually SSL is not enabled, and the port is 50001.";
-        } else if(reason != null && (reason.startsWith("Cannot find Bitcoin Core cookie file at"))) {
+        } else if(reason != null && (reason.startsWith("Cannot find ECX node cookie file at"))) {
             reason += "\n\nMake sure server=1 has been added to bitcoin.conf";
         }
 
@@ -1088,7 +1088,7 @@ public class ServerSettingsController extends SettingsDetailController {
         editConnection.setDisable(false);
         if(connectionService != null && connectionService.isRunning() && event.getProgress() < 100) {
             DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm");
-            testResults.appendText("\nThe connection to the Bitcoin Core node was successful, but it is still syncing and cannot be used yet.");
+            testResults.appendText("\nThe connection to the ECX node was successful, but it is still syncing and cannot be used yet.");
             testResults.appendText("\nCurrently " + event.getProgress() + "% completed to date " + dateFormat.format(event.getTip()));
             testConnection.setGraphic(getGlyph(FontAwesome5.Glyph.QUESTION_CIRCLE, null));
             connectionService.cancel();
@@ -1110,7 +1110,7 @@ public class ServerSettingsController extends SettingsDetailController {
         editConnection.setDisable(false);
         if(connectionService != null && connectionService.isRunning() && event.getProgress() < 100) {
             DateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm");
-            testResults.appendText("\nThe connection to the Bitcoin Core node was successful, but it is still syncing and cannot be used yet.");
+            testResults.appendText("\nThe connection to the ECX node was successful, but it is still syncing and cannot be used yet.");
             testResults.appendText("\nCurrently " + event.getProgress() + "% completed to date " + dateFormat.format(event.getTip()));
             testConnection.setGraphic(getGlyph(FontAwesome5.Glyph.QUESTION_CIRCLE, null));
             connectionService.cancel();

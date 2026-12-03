@@ -220,7 +220,7 @@ public class ElectrumServer {
                     proxyServer = Config.get().getProxyServer();
                 } else if(Config.get().getServerType() == ServerType.BITCOIN_CORE) {
                     if(coreElectrumServer == null) {
-                        throw new ServerConfigException("Could not connect to Bitcoin Core RPC");
+                        throw new ServerConfigException("Could not connect to ECX node RPC");
                     }
                     electrumServer = coreElectrumServer;
                     if(previousServer != null && previousServer.getUrl().contains(CORE_ELECTRUM_HOST)) {
@@ -307,7 +307,7 @@ public class ElectrumServer {
     }
 
     public List<String> getServerVersion() throws ServerException {
-        return electrumServerRpc.getServerVersion(getTransport(), "Sparrow", SUPPORTED_VERSIONS);
+        return electrumServerRpc.getServerVersion(getTransport(), "SwampWallet", SUPPORTED_VERSIONS);
     }
 
     public ServerFeatures getServerFeatures() throws ServerException {
@@ -2463,7 +2463,7 @@ public class ElectrumServer {
         Map<Integer, Double> targetBlocksFeeRatesSats = getDefaultFeeEstimates(targetBlocks);
 
         FeeRatesSource feeRatesSource = Config.get().getFeeRatesSource();
-        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.MEMPOOL_SPACE : feeRatesSource);
+        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.ELECTRUM_SERVER : feeRatesSource);
         if(!feeRatesSource.isExternal()) {
             targetBlocksFeeRatesSats.putAll(feeRatesSource.getBlockTargetFeeRates(targetBlocksFeeRatesSats));
         } else if(useCached) {
@@ -2479,7 +2479,7 @@ public class ElectrumServer {
 
     public Double getNextBlockMedianFeeRate() {
         FeeRatesSource feeRatesSource = Config.get().getFeeRatesSource();
-        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.MEMPOOL_SPACE : feeRatesSource);
+        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.ELECTRUM_SERVER : feeRatesSource);
         if(feeRatesSource.supportsNetwork(Network.get())) {
             try {
                 return feeRatesSource.getNextBlockMedianFeeRate();
@@ -2532,7 +2532,7 @@ public class ElectrumServer {
                 return minFeeRate;
             }
 
-            log.warn("Server returned an out of range minimum relay fee of " + minFeeRateBtcKb + " BTC/kB, using default");
+            log.warn("Server returned an out of range minimum relay fee of " + minFeeRateBtcKb + " ECX/kB, using default");
         }
 
         return Transaction.DEFAULT_MIN_RELAY_FEE;
@@ -2559,7 +2559,7 @@ public class ElectrumServer {
         }
 
         FeeRatesSource feeRatesSource = Config.get().getFeeRatesSource();
-        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.MEMPOOL_SPACE : feeRatesSource);
+        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.ELECTRUM_SERVER : feeRatesSource);
 
         if(feeRatesSource.supportsNetwork(Network.get())) {
             try {
@@ -2601,7 +2601,7 @@ public class ElectrumServer {
 
     public List<BlockTransaction> getRecentMempoolTransactions() {
         FeeRatesSource feeRatesSource = Config.get().getFeeRatesSource();
-        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.MEMPOOL_SPACE : feeRatesSource);
+        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.ELECTRUM_SERVER : feeRatesSource);
 
         if(feeRatesSource.supportsNetwork(Network.get())) {
             try {
@@ -2642,27 +2642,6 @@ public class ElectrumServer {
     }
 
     public Sha256Hash broadcastTransactionPrivately(Transaction transaction) throws ServerException {
-        //If Tor proxy is configured, try all external broadcast sources in random order before falling back to connected Electrum server
-        if(AppServices.isUsingProxy()) {
-            List<BroadcastSource> broadcastSources = Arrays.stream(BroadcastSource.values()).filter(src -> src.getSupportedNetworks().contains(Network.get())).collect(Collectors.toList());
-            Sha256Hash txid = null;
-            for(int i = 1; !broadcastSources.isEmpty(); i++) {
-                BroadcastSource broadcastSource = broadcastSources.remove(new Random().nextInt(broadcastSources.size()));
-                try {
-                    txid = broadcastSource.broadcastTransaction(transaction);
-                    if(Network.get() != Network.MAINNET || i >= MINIMUM_BROADCASTS || broadcastSources.isEmpty()) {
-                        return txid;
-                    }
-                } catch(BroadcastSource.BroadcastException e) {
-                    log.error("Could not post transaction via " + broadcastSource.getName(), e);
-                }
-            }
-
-            if(txid != null) {
-                return txid;
-            }
-        }
-
         return broadcastTransaction(transaction);
     }
 
@@ -3449,7 +3428,7 @@ public class ElectrumServer {
                         } catch(CormorantBitcoindException e) {
                             ElectrumServer.cormorant = null;
                             if(https) {
-                                throw new ServerException("Upgrade Bitcoin Core to v24 or later to connect over https.");
+                                throw new ServerException("Upgrade ECX node to v24 or later to connect over https.");
                             }
 
                             log.debug("Cannot start cormorant: " + e.getMessage() + ". Starting BWT...");
@@ -3479,19 +3458,19 @@ public class ElectrumServer {
                                         if(bwtStartException != null) {
                                             Matcher walletLoadingMatcher = RPC_WALLET_LOADING_PATTERN.matcher(bwtStartException.getMessage());
                                             if(bwtStartException.getMessage().contains("Wallet file not specified")) {
-                                                throw new ServerException("Bitcoin Core requires Multi-Wallet to be enabled in the Server Settings");
-                                            } else if(bwtStartException.getMessage().contains("Upgrade Bitcoin Core to v24 or later for Taproot wallet support")) {
+                                                throw new ServerException("ECX node requires Multi-Wallet to be enabled in the Server Settings");
+                                            } else if(bwtStartException.getMessage().contains("Upgrade ECX node to v24 or later for Taproot wallet support")) {
                                                 throw new ServerException(bwtStartException.getMessage());
                                             } else if(bwtStartException.getMessage().contains("Wallet file verification failed. Refusing to load database.")) {
-                                                throw new ServerException("Bitcoin Core wallet file verification failed. Try restarting Bitcoin Core.");
+                                                throw new ServerException("ECX node wallet file verification failed. Try restarting the ECX node.");
                                             } else if(bwtStartException.getMessage().contains("This error could be caused by pruning or data corruption")) {
-                                                throw new ServerException("Scanning failed. Bitcoin Core is pruned to a date after the wallet birthday.");
+                                                throw new ServerException("Scanning failed. ECX node is pruned to a date after the wallet birthday.");
                                             } else if(walletLoadingMatcher.matches() && walletLoadingMatcher.group(1) != null) {
                                                 throw new ServerException(walletLoadingMatcher.group(1));
                                             }
                                         }
 
-                                        throw new ServerException("Check if Bitcoin Core is running, and the authentication details are correct.");
+                                        throw new ServerException("Check if ECX node is running, and the authentication details are correct.");
                                     }
                                 } catch(InterruptedException ex) {
                                     Thread.currentThread().interrupt();

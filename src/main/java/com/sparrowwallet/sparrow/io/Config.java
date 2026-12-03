@@ -767,7 +767,7 @@ public class Config {
     }
 
     public boolean isUsePayNym() {
-        return usePayNym;
+        return false;
     }
 
     public void setUsePayNym(boolean usePayNym) {

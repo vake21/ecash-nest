@@ -130,7 +130,7 @@ test {
         excludeTags 'checkpoint'
     }
     jvmArgs = ["--enable-native-access=ALL-UNNAMED"]
-    systemProperty 'sparrow.home', layout.buildDirectory.dir('test-home').get().asFile.absolutePath
+    systemProperty 'swampwallet.home', layout.buildDirectory.dir('test-home').get().asFile.absolutePath
 }
 
 tasks.register('verifyCheckpoint', Test) {
@@ -178,7 +178,7 @@ application {
                                  "--add-reads=kotlin.stdlib=kotlinx.coroutines.core"]
 
     if(os.macOsX) {
-        applicationDefaultJvmArgs += ["-Dprism.lcdtext=false", "-Dprism.maxTextureSize=8192", "-Xdock:name=Sparrow"]
+        applicationDefaultJvmArgs += ["-Dprism.lcdtext=false", "-Dprism.maxTextureSize=8192", "-Xdock:name=Swamp Wallet"]
     }
     if(headless) {
         applicationDefaultJvmArgs += ["-Dglass.platform=Headless"]

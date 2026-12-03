@@ -100,7 +100,7 @@ public class AppServices {
     private static final int CONNECTION_DELAY_SECS = 2;
     private static final int RATES_DELAY_SECS_DEFAULT = 2;
     private static final int RATES_DELAY_SECS_WINDOWS = 5;
-    private static final ExchangeSource DEFAULT_EXCHANGE_SOURCE = ExchangeSource.COINGECKO;
+    private static final ExchangeSource DEFAULT_EXCHANGE_SOURCE = ExchangeSource.NONE;
     private static final Currency DEFAULT_FIAT_CURRENCY = Currency.getInstance("USD");
     private static final String TOR_DEFAULT_PROXY_CIRCUIT_ID = "default";
 
@@ -263,7 +263,7 @@ public class AppServices {
             restartService(ratesService);
         }
 
-        if(config.isCheckNewVersions() && Network.get() == Network.MAINNET && Interface.get() == Interface.DESKTOP) {
+        if(false && Network.get() == Network.MAINNET && Interface.get() == Interface.DESKTOP) {
             restartService(versionCheckService);
         }
 
@@ -655,7 +655,7 @@ public class AppServices {
             Scene scene = new Scene(root);
             scene.getStylesheets().add(AppServices.class.getResource("app.css").toExternalForm());
 
-            stage.setTitle("Sparrow");
+            stage.setTitle(SparrowWallet.APP_NAME);
             stage.setMinWidth(750);
             stage.setMinHeight(708);
             stage.setScene(scene);
@@ -1041,10 +1041,10 @@ public class AppServices {
         if(config.getServerType() == ServerType.BITCOIN_CORE && isRemoteNode(coreServer)) {
             //A host that is not an IP literal is not resolved here, so it can only be reported as unconfirmed
             String location = IpAddressMatcher.isIpLiteral(coreServer.getHost()) ? " is not on" : " could not be confirmed to be on";
-            StringBuilder warning = new StringBuilder("Bitcoin Core at " + coreServer.getHostAndPort() + location + " this computer or your local network.\n");
+            StringBuilder warning = new StringBuilder("ECX node at " + coreServer.getHostAndPort() + location + " this computer or your local network.\n");
             if(isUsingProxy()) {
                 String proxy = config.isUseProxy() ? "configured proxy" : "internal Tor proxy";
-                warning.append("\nConnections to Bitcoin Core are made directly, and the " + proxy + " is only used for onion addresses. ");
+                warning.append("\nConnections to ECX node are made directly, and the " + proxy + " is only used for onion addresses. ");
                 warning.append("Your IP address will be visible to the node.\n");
             }
             if(coreServer.getProtocol() == Protocol.HTTP) {
@@ -1052,10 +1052,10 @@ public class AppServices {
             } else if(Storage.getCertificateFile(coreServer.getHost()) == null) {
                 warning.append("\nThe certificate presented by the node on the first connection will be trusted and required on all connections thereafter.\n");
             }
-            warning.append("\nConnecting to the Bitcoin Core RPC interface over an untrusted network is not recommended by either Sparrow or Bitcoin Core. ");
+            warning.append("\nConnecting to the ECX node RPC interface over an untrusted network is not recommended by either Swamp Wallet or ECX node. ");
             warning.append("Consider using a node on this computer or your local network, connecting over a Tor onion address, or tunnelling to it over a VPN or SSH.");
 
-            showWarningDialog("Remote Bitcoin Core node", warning.toString());
+            showWarningDialog("Remote ECX node", warning.toString());
             return true;
         }
 
@@ -1205,7 +1205,7 @@ public class AppServices {
             return;
         }
 
-        Server blockExplorer = Config.get().getBlockExplorer() == null ? BlockExplorer.MEMPOOL_SPACE.getServer() : Config.get().getBlockExplorer();
+        Server blockExplorer = Config.get().getBlockExplorer() == null ? BlockExplorer.ECASH_NINJA.getServer() : Config.get().getBlockExplorer();
         String url = blockExplorer.getUrl();
         if(url.contains("{0}")) {
             url = url.replace("{0}", txid);
@@ -1293,12 +1293,8 @@ public class AppServices {
 
     private static void openURI(URI uri) {
         Platform.runLater(() -> {
-            if("bitcoin".equals(uri.getScheme())) {
+            if(BitcoinURI.BITCOIN_SCHEME.equalsIgnoreCase(uri.getScheme())) {
                 openBitcoinUri(uri);
-            } else if(("auth47").equals(uri.getScheme())) {
-                openAuth47Uri(uri);
-            } else if(("lightning").equals(uri.getScheme())) {
-                openLnurlAuthUri(uri);
             }
         });
     }
@@ -1331,13 +1327,13 @@ public class AppServices {
                 Platform.runLater(() -> EventManager.get().post(new SendPaymentsEvent(sendingWallet, List.of(bitcoinURI.toPayment(sendingWallet)), bitcoinURI)));
             }
         } catch(Exception e) {
-            showErrorDialog("Not a valid bitcoin URI", e.getMessage());
+            showErrorDialog("Not a valid ECX URI", e.getMessage());
         }
     }
 
     private static void openAuth47Uri(URI uri) {
         if(isWaitingForTor()) {
-            showErrorDialog("Tor Not Running", "Authentication must be done over Tor, which is not yet running. Try again once Sparrow is connected.");
+            showErrorDialog("Tor Not Running", "Authentication must be done over Tor, which is not yet running. Try again once Swamp Wallet is connected.");
             return;
         }
 
@@ -1363,7 +1359,7 @@ public class AppServices {
 
     private static void openLnurlAuthUri(URI uri) {
         if(isWaitingForTor()) {
-            showErrorDialog("Tor Not Running", "Authentication must be done over Tor, which is not yet running. Try again once Sparrow is connected.");
+            showErrorDialog("Tor Not Running", "Authentication must be done over Tor, which is not yet running. Try again once Swamp Wallet is connected.");
             return;
         }
 
@@ -1537,7 +1533,7 @@ public class AppServices {
         Config.get().addRecentServer();
 
         FeeRatesSource feeRatesSource = Config.get().getFeeRatesSource();
-        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.MEMPOOL_SPACE : feeRatesSource);
+        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.ELECTRUM_SERVER : feeRatesSource);
         if(feeRatesSource.supportsNetwork(Network.get()) && feeRatesSource.isExternal()) {
             fetchFeeRates();
         }
@@ -1623,7 +1619,7 @@ public class AppServices {
     public void versionCheckStatus(VersionCheckStatusEvent event) {
         versionCheckService.cancel();
 
-        if(Config.get().getMode() != Mode.OFFLINE && event.isEnabled() && Network.get() == Network.MAINNET) {
+        if(Config.get().getMode() != Mode.OFFLINE && false) {
             versionCheckService = createVersionCheckService();
             if(!isWaitingForTor()) {
                 versionCheckService.start();

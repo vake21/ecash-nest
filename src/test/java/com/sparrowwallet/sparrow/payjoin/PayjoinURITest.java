@@ -71,7 +71,7 @@ public class PayjoinURITest {
     }
 
     private BitcoinURI getPayjoinURI() throws Exception {
-        return new BitcoinURI("bitcoin:" + ScriptType.P2WPKH.getAddress(PAYMENT_KEY.getPubKeyHash()) + "?pj=https://payjoin.example.com/pj");
+        return new BitcoinURI("ecx:" + ScriptType.P2WPKH.getAddress(PAYMENT_KEY.getPubKeyHash()) + "?pj=https://payjoin.example.com/pj");
     }
 
     private PSBT getOriginalPSBT(Sha256Hash utxoHash) {

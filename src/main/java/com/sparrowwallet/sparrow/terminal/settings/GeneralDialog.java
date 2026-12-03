@@ -50,7 +50,7 @@ public class GeneralDialog extends DialogWindow {
         Panel mainPanel = new Panel();
         mainPanel.setLayoutManager(new GridLayout(2).setHorizontalSpacing(5));
 
-        mainPanel.addComponent(new Label("Bitcoin Unit"));
+        mainPanel.addComponent(new Label("Unit"));
         bitcoinUnit = new ComboBox<>(BitcoinUnit.values());
         mainPanel.addComponent(bitcoinUnit);
 
@@ -73,7 +73,7 @@ public class GeneralDialog extends DialogWindow {
         unitFormat.setSelectedIndex(Config.get().getUnitFormat() == null ? 0 : Config.get().getUnitFormat().ordinal());
 
         if(Config.get().getExchangeSource() == null) {
-            Config.get().setExchangeSource(ExchangeSource.COINGECKO);
+            Config.get().setExchangeSource(ExchangeSource.NONE);
         }
         exchangeSource.setSelectedItem(Config.get().getExchangeSource());
 

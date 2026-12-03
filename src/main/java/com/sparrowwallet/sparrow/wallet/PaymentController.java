@@ -28,7 +28,6 @@ import com.sparrowwallet.sparrow.io.Config;
 import com.sparrowwallet.sparrow.io.Storage;
 import com.sparrowwallet.sparrow.net.ExchangeSource;
 import com.sparrowwallet.drongo.dns.DnsPayment;
-import com.sparrowwallet.drongo.dns.DnsPaymentResolver;
 import com.sparrowwallet.sparrow.paynym.PayNym;
 import com.sparrowwallet.sparrow.paynym.PayNymDialog;
 import javafx.application.Platform;
@@ -444,7 +443,7 @@ public class PaymentController extends WalletFormController implements Initializ
             AppServices.showWarningDialog("Different Network", "The DNS payment instruction for " + dnsPayment.hrn() + " resolved correctly but contains a silent payment address for a different network.");
             return;
         } else {
-            AppServices.showWarningDialog("No Address Provided", "The DNS payment instruction for " + dnsPayment.hrn() + " resolved correctly but did not contain a bitcoin address.");
+            AppServices.showWarningDialog("No Address Provided", "The DNS payment instruction for " + dnsPayment.hrn() + " resolved correctly but did not contain an ECX address.");
             return;
         }
 
@@ -866,7 +865,7 @@ public class PaymentController extends WalletFormController implements Initializ
     }
 
     public void setPayjoinURI(BitcoinURI bitcoinURI) {
-        if(bitcoinURI.getAddress() != null && bitcoinURI.getPayjoinUrl() != null) {
+        if(false) { //Payjoin is not supported
             payjoinURIProperty.set(bitcoinURI);
         }
     }
@@ -1015,8 +1014,7 @@ public class PaymentController extends WalletFormController implements Initializ
             return new Task<>() {
                 @Override
                 protected Optional<DnsPayment> call() throws Exception {
-                    DnsPaymentResolver resolver = new DnsPaymentResolver(hrn);
-                    return resolver.resolve(AppServices.getProxy());
+                    return Optional.empty(); //There is no name service for ECX payments
                 }
             };
         }

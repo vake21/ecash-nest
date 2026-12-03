@@ -74,7 +74,7 @@ public class BitcoindTransport implements Transport, Closeable {
             }
             this.bitcoindUri = new URI(serverUrl + "/wallet/" + bitcoindWallet);
         } catch(URISyntaxException e) {
-            log.error("Malformed Bitcoin Core RPC URL", e);
+            log.error("Malformed ECX node RPC URL", e);
         }
     }
 
@@ -95,7 +95,7 @@ public class BitcoindTransport implements Transport, Closeable {
 
         //From v32.1 Bitcoin Core closes the connection from a client outside rpcallowip without answering, where earlier versions answered 403 below.
         //Tor delivers connections to an onion node locally, which rpcallowip admits by default, so through a proxy a closed connection more likely failed on the way.
-        String closedMessage = "Bitcoin Core at " + bitcoindUri.getAuthority() + " closed the connection without responding" + (proxy == null ? ", check its rpcallowip settings" : "");
+        String closedMessage = "ECX node at " + bitcoindUri.getAuthority() + " closed the connection without responding" + (proxy == null ? ", check its rpcallowip settings" : "");
 
         HttpEndpointClient.Response httpResponse;
         try {
@@ -126,7 +126,7 @@ public class BitcoindTransport implements Transport, Closeable {
         if(statusCode == 401) {
             throw new IOException((cookieFile == null ? "User/pass" : "Cookie file") + " authentication failed");
         } else if(statusCode == 403) {
-            throw new IOException("Bitcoin Core at " + bitcoindUri.getAuthority() + " refused RPC access from this computer, check its rpcallowip and rpcwhitelist settings");
+            throw new IOException("ECX node at " + bitcoindUri.getAuthority() + " refused RPC access from this computer, check its rpcallowip and rpcwhitelist settings");
         }
 
         StringBuilder res = new StringBuilder();
@@ -150,7 +150,7 @@ public class BitcoindTransport implements Transport, Closeable {
         //Bitcoin Core always answers with a JSON-RPC object, or an array of them for a batch, so an empty or HTML body here comes from something else on the network path - typically
         //a TLS terminating proxy sent a plain HTTP request.
         if(!response.startsWith("{") && !response.startsWith("[")) {
-            throw new IOException("Bitcoin Core at " + bitcoindUri.getAuthority() + " did not return a JSON-RPC response to the " + bitcoindUri.getScheme() + " request (HTTP " + statusCode + ")");
+            throw new IOException("ECX node at " + bitcoindUri.getAuthority() + " did not return a JSON-RPC response to the " + bitcoindUri.getScheme() + " request (HTTP " + statusCode + ")");
         }
 
         return response;
@@ -172,7 +172,7 @@ public class BitcoindTransport implements Transport, Closeable {
     //The client keeps connections open between calls, and is replaced when the proxy changes or a certificate is saved on first use
     private synchronized HttpEndpointClient getHttpClient(HttpProxy proxy) throws IOException {
         if(closed) {
-            throw new IOException("Bitcoin Core connection to " + bitcoindUri.getAuthority() + " is closed");
+            throw new IOException("ECX node connection to " + bitcoindUri.getAuthority() + " is closed");
         }
 
         String proxyKey = String.valueOf(proxy);
@@ -229,7 +229,7 @@ public class BitcoindTransport implements Transport, Closeable {
     private String getBitcoindAuthEncoded() throws IOException {
         if(cookieFile != null) {
             if(!cookieFile.exists()) {
-                throw new IOException("Cannot find Bitcoin Core cookie file at " + cookieFile.getAbsolutePath());
+                throw new IOException("Cannot find ECX node cookie file at " + cookieFile.getAbsolutePath());
             }
 
             if(cookieFileTimestamp == null || cookieFile.lastModified() != cookieFileTimestamp) {
@@ -238,7 +238,7 @@ public class BitcoindTransport implements Transport, Closeable {
                     bitcoindAuthEncoded = Base64.getEncoder().encodeToString(userPass.getBytes(StandardCharsets.UTF_8));
                     cookieFileTimestamp = cookieFile.lastModified();
                 } catch(Exception e) {
-                    log.warn("Cannot read Bitcoin Core .cookie file", e);
+                    log.warn("Cannot read ECX node .cookie file", e);
                 }
             }
         }

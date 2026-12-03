@@ -64,7 +64,7 @@ public class NewWalletTransactionsEvent {
         }
 
         if(unit == BitcoinUnit.BTC) {
-            return format.formatBtcValue(value) + " BTC";
+            return format.formatBtcValue(value) + " ECX";
         }
 
         return format.formatSatsValue(value) + " sats";

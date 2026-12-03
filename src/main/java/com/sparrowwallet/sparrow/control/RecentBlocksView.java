@@ -60,7 +60,7 @@ public class RecentBlocksView extends Pane {
         }));
 
         FeeRatesSource feeRatesSource = Config.get().getFeeRatesSource();
-        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.MEMPOOL_SPACE : feeRatesSource);
+        feeRatesSource = (feeRatesSource == null ? FeeRatesSource.ELECTRUM_SERVER : feeRatesSource);
         updateFeeRatesSource(feeRatesSource);
         Tooltip.install(this, tooltip);
         //A read-only text field rather than text, as VoiceOver keeps reading the first value it saw of text that later changes

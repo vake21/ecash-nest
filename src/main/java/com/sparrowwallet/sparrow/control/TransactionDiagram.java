@@ -592,7 +592,7 @@ public class TransactionDiagram extends GridPane {
         }
 
         if(unit.equals(BitcoinUnit.BTC)) {
-            return format.formatBtcValue(amount) + " BTC";
+            return format.formatBtcValue(amount) + " ECX";
         }
 
         return format.formatSatsValue(amount) + " sats";
@@ -1306,7 +1306,7 @@ public class TransactionDiagram extends GridPane {
                     content.putString(Long.toString(value));
                     Clipboard.getSystemClipboard().setContent(content);
                 });
-                MenuItem copyBtcValue = new MenuItem("Copy Value in BTC");
+                MenuItem copyBtcValue = new MenuItem("Copy Value in ECX");
                 copyBtcValue.setOnAction(event -> {
                     hide();
                     ClipboardContent content = new ClipboardContent();

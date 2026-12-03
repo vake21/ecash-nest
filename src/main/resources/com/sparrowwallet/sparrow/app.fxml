@@ -66,7 +66,7 @@
                 </fx:define>
                 <Menu fx:id="viewMenu" mnemonicParsing="false" text="View">
                     <items>
-                        <Menu mnemonicParsing="false" text="Bitcoin Unit">
+                        <Menu mnemonicParsing="false" text="Unit">
                             <items>
                                 <RadioMenuItem mnemonicParsing="false" text="Auto" toggleGroup="$bitcoinUnit" onAction="#setBitcoinUnit">
                                     <userData>
@@ -104,7 +104,7 @@
                                 </RadioMenuItem>
                             </items>
                         </Menu>
-                        <Menu mnemonicParsing="false" text="Bitcoin Addresses">
+                        <Menu mnemonicParsing="false" text="Addresses">
                             <items>
                                 <CheckMenuItem fx:id="chunkAddresses" mnemonicParsing="false" text="Chunk Addresses" onAction="#chunkAddresses"/>
                                 <CheckMenuItem fx:id="hideEmptyUsedAddresses" mnemonicParsing="false" text="Hide Empty Used Addresses" onAction="#hideEmptyUsedAddresses"/>
@@ -165,21 +165,17 @@
                     <MenuItem fx:id="sendToMany" mnemonicParsing="false" text="Send To Many" onAction="#sendToMany"/>
                     <MenuItem fx:id="sweepPrivateKey" mnemonicParsing="false" text="Sweep Private Key" onAction="#sweepPrivateKey"/>
                     <SeparatorMenuItem />
-                    <MenuItem fx:id="showPayNym" mnemonicParsing="false" text="Show PayNym" onAction="#showPayNym"/>
+                    <MenuItem fx:id="showPayNym" mnemonicParsing="false" visible="false" text="Show PayNym" onAction="#showPayNym"/>
                     <SeparatorMenuItem />
                     <Menu fx:id="switchServer" text="Switch Server"/>
-                    <MenuItem mnemonicParsing="false" text="Verify Download" onAction="#verifyDownload" />
                     <MenuItem styleClass="osxHide,windowsHide" mnemonicParsing="false" text="Install Udev Rules" onAction="#installUdevRules"/>
                     <CheckMenuItem fx:id="preventSleep" mnemonicParsing="false" text="Prevent Computer Sleep" onAction="#preventSleep"/>
                     <Menu fx:id="restart" mnemonicParsing="false" text="Restart In" />
                 </Menu>
                 <Menu fx:id="helpMenu" mnemonicParsing="false" text="Help">
                     <MenuItem mnemonicParsing="false" text="Show Introduction" onAction="#showIntroduction"/>
-                    <MenuItem mnemonicParsing="false" text="Show Online Documentation" onAction="#showDocumentation"/>
                     <MenuItem mnemonicParsing="false" text="Show Log File" onAction="#showLogFile"/>
-                    <MenuItem mnemonicParsing="false" text="Get Support" onAction="#openSupport"/>
-                    <MenuItem mnemonicParsing="false" text="Submit Bug Report" onAction="#submitBugReport"/>
-                    <MenuItem styleClass="osxHide" mnemonicParsing="false" text="About Sparrow" onAction="#showAbout"/>
+                    <MenuItem styleClass="osxHide" mnemonicParsing="false" text="About Swamp Wallet" onAction="#showAbout"/>
                 </Menu>
             </menus>
         </MenuBar>

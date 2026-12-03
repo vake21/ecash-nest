@@ -489,7 +489,7 @@ public class SettingsController extends WalletFormController implements Initiali
         Optional<String> text = dialog.showAndWait();
         if(text.isPresent() && !text.get().isEmpty() && !text.get().equals(outputDescriptorString)) {
             if(LEGACY_MULTI_PATTERN.matcher(text.get()).find()) {
-                AppServices.showWarningDialog("Legacy multisig wallet detected", "Sparrow supports BIP67 compatible multisig wallets only.\n\nThe public keys will be lexicographically sorted, and the output descriptor represented with sortedmulti.");
+                AppServices.showWarningDialog("Legacy multisig wallet detected", "Swamp Wallet supports BIP67 compatible multisig wallets only.\n\nThe public keys will be lexicographically sorted, and the output descriptor represented with sortedmulti.");
             }
 
             Matcher matcher = XPUB_PATTERN.matcher(text.get());
@@ -504,7 +504,7 @@ public class SettingsController extends WalletFormController implements Initiali
                 String extKey = matcher.group(2);
 
                 if(keyDerivationPath != null && ExtendedKey.Header.getHeaders(Network.get()).stream().anyMatch(header -> header.isPrivateKey() && extKey.startsWith(header.name()))) {
-                    AppServices.showWarningDialog("Private extended key detected", "Sparrow will convert the provided private key to a public key for use in a watch only wallet.\n\nTo import a private key, use the Master Private Key option when creating a Software Wallet.");
+                    AppServices.showWarningDialog("Private extended key detected", "Swamp Wallet will convert the provided private key to a public key for use in a watch only wallet.\n\nTo import a private key, use the Master Private Key option when creating a Software Wallet.");
                 }
             }
 
@@ -523,7 +523,7 @@ public class SettingsController extends WalletFormController implements Initiali
     private void replaceWalletFromDescriptor(OutputDescriptor outputDescriptor) {
         if(!outputDescriptor.hasStandardChildDerivations()) {
             AppServices.showWarningDialog("Non standard child derivation detected",
-                    "Sparrow does not support non-BIP32 wallets without standard receive and change chains.\n\nThe provided descriptor will be amended if necessary.");
+                    "Swamp Wallet does not support non-BIP32 wallets without standard receive and change chains.\n\nThe provided descriptor will be amended if necessary.");
         }
 
         rederiveAndReplaceWallet(outputDescriptor.toWallet());
@@ -722,7 +722,7 @@ public class SettingsController extends WalletFormController implements Initiali
                                 addAndEncryptAccounts(masterWallet, accountDiscoveryService.getValue(), key);
                                 if(accountDiscoveryService.getValue().isEmpty()) {
                                     AppServices.showAlertDialog("No Accounts Found", "No new accounts with existing transactions were found. " +
-                                                    (Config.get().getServerType() == ServerType.BITCOIN_CORE ? "Note the configured server type is Bitcoin Core, which does not support account discovery." : "Note only the next 10 accounts are scanned."),
+                                                    (Config.get().getServerType() == ServerType.BITCOIN_CORE ? "Note the configured server type is ECX node, which does not support account discovery." : "Note only the next 10 accounts are scanned."),
                                             Alert.AlertType.INFORMATION, ButtonType.OK);
                                 }
                             });
@@ -763,7 +763,7 @@ public class SettingsController extends WalletFormController implements Initiali
                         addAndSaveAccounts(masterWallet, accountDiscoveryService.getValue(), null);
                         if(accountDiscoveryService.getValue().isEmpty()) {
                             AppServices.showAlertDialog("No Accounts Found", "No new accounts with existing transactions were found. " +
-                                    (Config.get().getServerType() == ServerType.BITCOIN_CORE ? "Note the configured server type is Bitcoin Core, which does not support account discovery." : "Note only the next 10 accounts are scanned."),
+                                    (Config.get().getServerType() == ServerType.BITCOIN_CORE ? "Note the configured server type is ECX node, which does not support account discovery." : "Note only the next 10 accounts are scanned."),
                                     Alert.AlertType.INFORMATION, ButtonType.OK);
                         }
                     });

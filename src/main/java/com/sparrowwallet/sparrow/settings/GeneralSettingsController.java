@@ -66,9 +66,6 @@ public class GeneralSettingsController extends SettingsDetailController {
     @FXML
     private UnlabeledToggleSwitch notifyNewTransactions;
 
-    @FXML
-    private UnlabeledToggleSwitch checkNewVersions;
-
     private final ChangeListener<Currency> fiatCurrencyListener = new ChangeListener<Currency>() {
         @Override
         public void changed(ObservableValue<? extends Currency> observable, Currency oldValue, Currency newValue) {
@@ -141,7 +138,7 @@ public class GeneralSettingsController extends SettingsDetailController {
         if(config.getExchangeSource() != null) {
             exchangeSource.setValue(config.getExchangeSource());
         } else {
-            exchangeSource.getSelectionModel().select(2);
+            exchangeSource.getSelectionModel().select(0);
             config.setExchangeSource(exchangeSource.getValue());
         }
 
@@ -183,11 +180,6 @@ public class GeneralSettingsController extends SettingsDetailController {
             config.setNotifyNewTransactions(newValue);
         });
 
-        checkNewVersions.setSelected(config.isCheckNewVersions());
-        checkNewVersions.selectedProperty().addListener((observableValue, oldValue, newValue) -> {
-            config.setCheckNewVersions(newValue);
-            EventManager.get().post(new VersionCheckStatusEvent(newValue));
-        });
     }
 
     private static Server getBlockExplorer(String serverUrl) {

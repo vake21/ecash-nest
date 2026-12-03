@@ -680,15 +680,15 @@ public class Storage {
     }
 
     public static File getConfigHome() {
-        return ApplicationDir.CONFIG.get(SparrowWallet.APP_NAME);
+        return ApplicationDir.CONFIG.get(SparrowWallet.APP_DIR);
     }
 
     public static File getDataHome() {
-        return ApplicationDir.DATA.get(SparrowWallet.APP_NAME);
+        return ApplicationDir.DATA.get(SparrowWallet.APP_DIR);
     }
 
     public static File getCacheHome() {
-        return ApplicationDir.CACHE.get(SparrowWallet.APP_NAME);
+        return ApplicationDir.CACHE.get(SparrowWallet.APP_DIR);
     }
 
     public static File getStateHome() {
@@ -696,7 +696,7 @@ public class Storage {
     }
 
     public static File getStateHome(boolean useDefault) {
-        return ApplicationDir.STATE.get(SparrowWallet.APP_NAME, useDefault);
+        return ApplicationDir.STATE.get(SparrowWallet.APP_DIR, useDefault);
     }
 
     /**
@@ -705,7 +705,7 @@ public class Storage {
      * Provides a fixed location that does not move as categories are migrated, and is where earlier versions wrote all of their files.
      */
     public static File getDefaultHome() {
-        return ApplicationDir.getDefaultDir(SparrowWallet.APP_NAME);
+        return ApplicationDir.getDefaultDir(SparrowWallet.APP_DIR);
     }
 
     /**
@@ -763,7 +763,7 @@ public class Storage {
      * Logs the application directories in use where they do not all resolve to the default application directory.
      */
     public static void logApplicationDirs() {
-        List<ApplicationDir> xdgDirs = Arrays.stream(ApplicationDir.values()).filter(applicationDir -> applicationDir.isXdg(SparrowWallet.APP_NAME)).toList();
+        List<ApplicationDir> xdgDirs = Arrays.stream(ApplicationDir.values()).filter(applicationDir -> applicationDir.isXdg(SparrowWallet.APP_DIR)).toList();
         if(!xdgDirs.isEmpty() && log.isInfoEnabled()) {
             log.info("Using XDG base directories for " + xdgDirs.stream().map(applicationDir -> applicationDir.toString().toLowerCase(Locale.ROOT)).collect(Collectors.joining(", ")) +
                     " (config: " + getConfigHome() + ", data: " + getDataHome() + ", cache: " + getCacheHome() + ", state: " + getStateHome() + ")");

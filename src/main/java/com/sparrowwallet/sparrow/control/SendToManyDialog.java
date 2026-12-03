@@ -7,7 +7,6 @@ import com.sparrowwallet.drongo.address.Address;
 import com.sparrowwallet.drongo.address.InvalidAddressException;
 import com.sparrowwallet.drongo.dns.DnsPayment;
 import com.sparrowwallet.drongo.dns.DnsPaymentCache;
-import com.sparrowwallet.drongo.dns.DnsPaymentResolver;
 import com.sparrowwallet.drongo.dns.DnsPaymentValidationException;
 import com.sparrowwallet.drongo.silentpayments.SilentPayment;
 import com.sparrowwallet.drongo.silentpayments.SilentPaymentAddress;
@@ -612,8 +611,7 @@ public class SendToManyDialog extends Dialog<List<Payment>> {
             if(hrn != null && address == null && silentPaymentAddress == null) {
                 DnsPayment dnsPayment = DnsPaymentCache.getDnsPayment(hrn);
                 if(dnsPayment == null) {
-                    DnsPaymentResolver resolver = new DnsPaymentResolver(hrn);
-                    Optional<DnsPayment> optDnsPayment = resolver.resolve(AppServices.getProxy());
+                    Optional<DnsPayment> optDnsPayment = Optional.empty(); //There is no name service for ECX payments
                     if(optDnsPayment.isEmpty()) {
                         throw new IllegalArgumentException("Payment to " + hrn + " could not be resolved.");
                     }
