@@ -48,7 +48,7 @@
             </ToggleButton>
             <ToggleButton accessibleRole="RADIO_BUTTON" VBox.vgrow="ALWAYS" text="Withdrawal&#10;Bundles" textAlignment="CENTER" contentDisplay="TOP" styleClass="list-item" maxHeight="Infinity" toggleGroup="$walletMenu">
                 <graphic>
-                    <Glyph fontFamily="FontAwesome" icon="SIGN_OUT" fontSize="20" />
+                    <Glyph fontFamily="FontAwesome" icon="CUBES" fontSize="20" />
                 </graphic>
                 <userData>
                     <Function fx:constant="WITHDRAWALS"/>
