@@ -36,7 +36,14 @@ Keep ECX code in few new files so upstream merges stay easy.
 ### 1. Baseline (DONE 2026-12-03: base is 2.5.7; 1,174 upstream tests pass, app launches)
 Create the folder, install Temurin 25, clone with submodules, run `./gradlew test`, launch the unmodified app.
 
-### 2. ECX base layer
+### 2. ECX base layer (DONE 2026-12-03)
+Result: all 23,086 real headers 963,648-986,733 validate; live app synced the same headers from fulcrum.ecash.ninja with
+that as its only remote connection; `~/.sparrow` untouched, data folder `~/.swampwallet`. All tests pass except 4 disabled
+(live lookups of payment names). Not yet looked at: the screens themselves.
+Left for step 5: launcher/package names (Linux/Windows files, bundle ID, icons, SPARROW dialog image, welcome text), dead
+code for PayNym/update check/payjoin (switched off or hidden, not deleted), default ECX node data folder in server settings,
+hardware-wallet code in lark (linked docs URL). Header pins must not be extended past the fork without also storing the
+previous interval's last header time (see HeaderChainState).
 - `EcxParams.java`: fork height/bits, OP_DRIVECHAIN 0xb7, slot names. MAINNET becomes ECX; keep regtest for testing,
   remove the other networks from the UI.
 - ECX rules in `HeaderChainState`, tested on real headers across the fork to the tip. A server on any other chain
