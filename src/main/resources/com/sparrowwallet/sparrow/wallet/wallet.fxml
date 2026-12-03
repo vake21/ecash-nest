@@ -46,6 +46,14 @@
                     <Function fx:constant="DEPOSIT"/>
                 </userData>
             </ToggleButton>
+            <ToggleButton accessibleRole="RADIO_BUTTON" VBox.vgrow="ALWAYS" text="Withdrawal&#10;Bundles" textAlignment="CENTER" contentDisplay="TOP" styleClass="list-item" maxHeight="Infinity" toggleGroup="$walletMenu">
+                <graphic>
+                    <Glyph fontFamily="FontAwesome" icon="SIGN_OUT" fontSize="20" />
+                </graphic>
+                <userData>
+                    <Function fx:constant="WITHDRAWALS"/>
+                </userData>
+            </ToggleButton>
             <ToggleButton accessibleRole="RADIO_BUTTON" VBox.vgrow="ALWAYS" text="Addresses" contentDisplay="TOP" styleClass="list-item" maxHeight="Infinity" toggleGroup="$walletMenu">
                 <graphic>
                     <Glyph fontFamily="FontAwesome" icon="TH_LIST" fontSize="20" />

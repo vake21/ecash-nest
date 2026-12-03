@@ -156,6 +156,7 @@
                             <MenuItem mnemonicParsing="false" text="Send" accelerator="Shortcut+2" userData="SEND" onAction="#goToFunction"/>
                             <MenuItem mnemonicParsing="false" text="Receive" accelerator="Shortcut+3" userData="RECEIVE" onAction="#goToFunction"/>
                             <MenuItem mnemonicParsing="false" text="Deposit to Sidechain" accelerator="Shortcut+Shift+D" userData="DEPOSIT" onAction="#goToFunction"/>
+                            <MenuItem mnemonicParsing="false" text="Withdrawal Bundles" userData="WITHDRAWALS" onAction="#goToFunction"/>
                             <MenuItem mnemonicParsing="false" text="Addresses" accelerator="Shortcut+4" userData="ADDRESSES" onAction="#goToFunction"/>
                             <MenuItem mnemonicParsing="false" text="UTXOs" accelerator="Shortcut+5" userData="UTXOS" onAction="#goToFunction"/>
                             <MenuItem mnemonicParsing="false" text="Settings" accelerator="Shortcut+6" userData="SETTINGS" onAction="#goToFunction"/>

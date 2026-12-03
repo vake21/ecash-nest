@@ -71,6 +71,11 @@ Read-only mainnet check: all 8 usable slots' treasuries agreed between enforcer 
 was built on the live treasury with a made-up coin. Left for step 4 (regtest): clicking through the tab with a funded
 wallet, signing in the app, the broadcast re-check, acceptance by node and enforcer.
 
+**Withdrawal Bundles side tab (2026-12-03, user request).** Read-only, from the enforcer: GetWithdrawalBundleProposals
+(pending, votes), GetTwoWayPegData (finished, ~7 s per sidechain so loaded only on request), GetChainInfo (thresholds).
+Both use `sidechainId`, unlike GetCtip's `sidechainNumber`. No bundle had been paid or failed yet, so that display is
+tested only with made-up data.
+
 ### 4. ECX Signer interoperability (QR)
 Animated QR out and back. Run wallet PSBTs through the ECX Signer app's parser and signer on the Mac
 (`~/Desktop/ECX Signer/.venv`): slot name, address, amount, fee, change; signed PSBT merges and finalizes. PSBT v2 both

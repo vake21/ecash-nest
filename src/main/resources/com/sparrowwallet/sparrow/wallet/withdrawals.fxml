@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import tornadofx.control.Form?>
+<?import tornadofx.control.Fieldset?>
+
+<BorderPane stylesheets="@wallet.css, @../general.css" styleClass="wallet-pane" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.sparrowwallet.sparrow.wallet.WithdrawalsController">
+    <padding>
+        <Insets left="25.0" right="25.0" top="25.0" bottom="25.0" />
+    </padding>
+    <center>
+        <VBox spacing="10">
+            <Form>
+                <Fieldset text="Withdrawal Bundles" styleClass="header">
+                    <Label wrapText="true" minHeight="36" text="Miners vote on bundles of withdrawals from sidechains, which are paid once approved. The chain holds only a bundle's fingerprint until then, so to see which bundle your withdrawal is in, check the sidechain's own wallet." />
+                </Fieldset>
+            </Form>
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <HBox>
+                    <ToggleButton fx:id="pending" text="Pending" selected="true">
+                        <toggleGroup>
+                            <ToggleGroup fx:id="show" />
+                        </toggleGroup>
+                    </ToggleButton>
+                    <ToggleButton fx:id="finished" text="Finished" toggleGroup="$show" />
+                </HBox>
+                <Label fx:id="message" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                <Button fx:id="refresh" text="Refresh" onAction="#refresh" minWidth="-Infinity" />
+            </HBox>
+            <TableView fx:id="bundles" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="sidechain" text="Sidechain" prefWidth="120" sortable="false" reorderable="false" />
+                    <TableColumn fx:id="m6id" text="Bundle" prefWidth="150" sortable="false" reorderable="false" />
+                    <TableColumn fx:id="votes" text="Votes" prefWidth="190" sortable="false" reorderable="false" />
+                    <TableColumn fx:id="status" text="Status" prefWidth="200" sortable="false" reorderable="false" />
+                    <TableColumn fx:id="time" text="Expires in" prefWidth="160" sortable="false" reorderable="false" />
+                </columns>
+            </TableView>
+        </VBox>
+    </center>
+</BorderPane>
