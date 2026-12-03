@@ -14,6 +14,8 @@ import com.sparrowwallet.drongo.silentpayments.SilentPayment;
 import com.sparrowwallet.drongo.silentpayments.SilentPaymentAddress;
 import com.sparrowwallet.drongo.uri.BitcoinURI;
 import com.sparrowwallet.drongo.wallet.*;
+import com.sparrowwallet.drongo.drivechain.TreasuryAddress;
+import com.sparrowwallet.sparrow.drivechain.DepositLabels;
 import com.sparrowwallet.sparrow.*;
 import com.sparrowwallet.sparrow.event.ExcludeUtxoEvent;
 import com.sparrowwallet.sparrow.event.ReplaceChangeAddressEvent;
@@ -846,6 +848,9 @@ public class TransactionDiagram extends GridPane {
                 + getCoinValue(payment.getAmount()) + " to "
                 + (payment instanceof AdditionalPayment ? (isExpanded() ? "\n" : "(click to expand)\n") + payment : (toNode != null ? toNode : (spConsolidation ? walletTx.getWallet().getFullDisplayName() : (toWallet == null ? (dnsPayment == null ? (payment.getLabel() == null ? (toBip47Wallet == null ? "external address" : toBip47Wallet.getDisplayName()) : payment.getLabel()) : dnsPayment.toString()) : toWallet.getFullDisplayName()))) + "\n" + payment.getDisplayAddress())
                 + (walletTx.isDuplicateAddress(payment) ? " (Duplicate)" : ""));
+        if(payment.getAddress() instanceof TreasuryAddress) {
+            recipientTooltip.setText(DepositLabels.getDescription(walletTx.getTransaction(), output.getTransactionOutput(), payment.getLabel(), getCoinValue(payment.getAmount())));
+        }
         recipientTooltip.getStyleClass().add("recipient-label");
         recipientTooltip.setShowDelay(new Duration(TOOLTIP_SHOW_DELAY));
         recipientTooltip.setShowDuration(Duration.INDEFINITE);

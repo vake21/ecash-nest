@@ -1,0 +1,151 @@
+package com.sparrowwallet.sparrow.drivechain;
+
+import com.sparrowwallet.drongo.drivechain.Drivechain;
+import com.sparrowwallet.drongo.drivechain.Treasury;
+import com.sparrowwallet.drongo.protocol.Sha256Hash;
+import com.sparrowwallet.drongo.protocol.Transaction;
+import com.sparrowwallet.drongo.protocol.TransactionInput;
+import com.sparrowwallet.drongo.protocol.TransactionOutput;
+import com.sparrowwallet.drongo.wallet.BlockTransaction;
+import com.sparrowwallet.sparrow.net.ElectrumServer;
+import com.sparrowwallet.sparrow.net.ScriptHashTx;
+import com.sparrowwallet.sparrow.net.ServerException;
+import javafx.concurrent.Service;
+import javafx.concurrent.Task;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalInt;
+
+/**
+ * Finds the current treasury of a sidechain. The enforcer and the Electrum server must agree on it.
+ */
+public class DepositService {
+    private final EnforcerClient enforcerClient = new EnforcerClient();
+
+    public record SidechainState(Sidechain sidechain, Optional<Treasury> treasury) {
+    }
+
+    public SidechainState getState(int slot) throws IOException, ServerException {
+        Sidechain sidechain = enforcerClient.getSidechains().stream().filter(s -> s.slot() == slot).findFirst()
+                .orElseThrow(() -> new IOException("Sidechain " + slot + " is not active on ECX, so it cannot be deposited to."));
+        if(sidechain.getBlockedReason() != null) {
+            throw new IOException(sidechain.getBlockedReason());
+        }
+
+        ElectrumServer electrumServer = new ElectrumServer();
+        List<ScriptHashTx> history = electrumServer.getScriptHistory(Drivechain.getTreasuryScript(slot));
+        Optional<EnforcerClient.Ctip> optCtip = enforcerClient.getCtip(slot);
+        checkHistory(history, optCtip.map(EnforcerClient.Ctip::txid).orElse(null), sidechain);
+        if(optCtip.isEmpty()) {
+            return new SidechainState(sidechain, Optional.empty());
+        }
+
+        EnforcerClient.Ctip ctip = optCtip.get();
+        BlockTransaction blockTransaction = electrumServer.getTransaction(ctip.txid());
+        return new SidechainState(sidechain, Optional.of(getTreasury(slot, ctip, blockTransaction == null ? null : blockTransaction.getTransaction())));
+    }
+
+    /**
+     * The history of the treasury script must end with the transaction that the enforcer says created the current treasury
+     */
+    static void checkHistory(List<ScriptHashTx> history, Sha256Hash ctipTxid, Sidechain sidechain) throws IOException {
+        if(history.stream().anyMatch(tx -> tx.height <= 0)) {
+            throw new IOException("Another deposit to or withdrawal from " + sidechain + " is waiting to be confirmed. Only one can be made at a time, so try again after the next block.");
+        }
+        String last = history.isEmpty() ? null : history.getLast().tx_hash;
+        if(ctipTxid == null ? last != null : !ctipTxid.toString().equals(last)) {
+            throw new IOException("The enforcer and the server do not agree on the current treasury of " + sidechain + ". One may be behind the other, so try again shortly.");
+        }
+    }
+
+    static Treasury getTreasury(int slot, EnforcerClient.Ctip ctip, Transaction transaction) throws IOException {
+        try {
+            if(transaction == null || !transaction.calculateTxId(false).equals(ctip.txid())) {
+                throw new IllegalArgumentException("The server did not provide the treasury transaction");
+            }
+            Treasury treasury = new Treasury(slot, transaction, ctip.index());
+            if(treasury.getValue() != ctip.value()) {
+                throw new IllegalArgumentException("The enforcer's treasury value does not match the transaction");
+            }
+            return treasury;
+        } catch(IllegalArgumentException e) {
+            throw new IOException("Could not verify the treasury: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Checks that a deposit still spends the current treasury
+     */
+    static boolean isCurrent(Transaction deposit, int slot, Optional<Treasury> treasury) {
+        if(treasury.isEmpty()) {
+            return true;
+        }
+
+        Sha256Hash txid = treasury.get().transaction().getTxId();
+        long deposited = 0;
+        for(TransactionOutput output : deposit.getOutputs()) {
+            OptionalInt outputSlot = Drivechain.getSlot(output.getScript());
+            if(outputSlot.isPresent() && outputSlot.getAsInt() == slot) {
+                deposited = output.getValue() - treasury.get().getValue();
+            }
+        }
+
+        for(TransactionInput input : deposit.getInputs()) {
+            if(input.getOutpoint().getHash().equals(txid) && input.getOutpoint().getIndex() == treasury.get().index()) {
+                return deposited > 0;
+            }
+        }
+
+        return false;
+    }
+
+    public static class StateService extends Service<SidechainState> {
+        private final int slot;
+
+        public StateService(int slot) {
+            this.slot = slot;
+        }
+
+        @Override
+        protected Task<SidechainState> createTask() {
+            return new Task<>() {
+                @Override
+                protected SidechainState call() throws Exception {
+                    return new DepositService().getState(slot);
+                }
+            };
+        }
+    }
+
+    /**
+     * Fails if the deposit can no longer be made
+     */
+    public static class CheckService extends Service<Void> {
+        private final Transaction deposit;
+
+        public CheckService(Transaction deposit) {
+            this.deposit = deposit;
+        }
+
+        @Override
+        protected Task<Void> createTask() {
+            return new Task<>() {
+                @Override
+                protected Void call() throws Exception {
+                    for(TransactionOutput output : deposit.getOutputs()) {
+                        OptionalInt slot = Drivechain.getSlot(output.getScript());
+                        if(slot.isPresent()) {
+                            SidechainState state = new DepositService().getState(slot.getAsInt());
+                            if(!isCurrent(deposit, slot.getAsInt(), state.treasury())) {
+                                throw new IOException("The treasury of " + state.sidechain() + " has changed since this deposit was created. Nothing was sent. Create the deposit again.");
+                            }
+                        }
+                    }
+                    return null;
+                }
+            };
+        }
+    }
+}

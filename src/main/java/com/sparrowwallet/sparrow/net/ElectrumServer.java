@@ -1021,6 +1021,26 @@ public class ElectrumServer {
         }
     }
 
+    /**
+     * Retrieves the history of a script in block order, with any unconfirmed transactions last
+     */
+    public List<ScriptHashTx> getScriptHistory(Script script) throws ServerException {
+        String scriptHash = Utils.bytesToHex(Utils.reverseBytes(Sha256Hash.hash(script.getProgram())));
+        try {
+            ScriptHashTx[] history = electrumServerRpc.getScriptHashHistory(getTransport(), null, Map.of("0", scriptHash), true).get("0");
+            if(history == null) {
+                throw new ServerException("The server did not return the history of the treasury");
+            }
+            return List.of(history);
+        } catch(IllegalStateException | IllegalArgumentException | ElectrumServerRpcException e) {
+            throw new ServerException("Could not retrieve the history of the treasury: " + e.getMessage(), e);
+        }
+    }
+
+    public BlockTransaction getTransaction(Sha256Hash txid) throws ServerException {
+        return getReferencedTransactions(Set.of(txid), null).get(txid);
+    }
+
     public List<Set<BlockTransactionHash>> getOutputTransactionReferences(Transaction transaction, int indexStart, int indexEnd, List<Set<BlockTransactionHash>> blockTransactionHashes) throws ServerException {
         try {
             Map<String, String> pathScriptHashes = new LinkedHashMap<>();

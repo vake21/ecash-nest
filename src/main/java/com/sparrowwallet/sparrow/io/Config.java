@@ -77,6 +77,7 @@ public class Config {
     private String webcamDeviceId;
     private ServerType serverType;
     private Server publicElectrumServer;
+    private String enforcerUrl;
     private Server coreServer;
     private List<Server> recentCoreServers;
     private CoreAuthType coreAuthType;
@@ -565,6 +566,15 @@ public class Config {
         }
 
         return getServer().isOnionAddress();
+    }
+
+    public String getEnforcerUrl() {
+        return enforcerUrl;
+    }
+
+    public void setEnforcerUrl(String enforcerUrl) {
+        this.enforcerUrl = enforcerUrl;
+        flush();
     }
 
     public Server getPublicElectrumServer() {

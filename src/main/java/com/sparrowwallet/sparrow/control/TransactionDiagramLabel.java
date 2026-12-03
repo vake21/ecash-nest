@@ -1,6 +1,8 @@
 package com.sparrowwallet.sparrow.control;
 
 import com.sparrowwallet.drongo.wallet.*;
+import com.sparrowwallet.drongo.drivechain.TreasuryAddress;
+import com.sparrowwallet.sparrow.drivechain.DepositLabels;
 import com.sparrowwallet.sparrow.AppServices;
 import com.sparrowwallet.sparrow.UnitFormat;
 import com.sparrowwallet.sparrow.glyphfont.FontAwesome5;
@@ -240,6 +242,9 @@ public class TransactionDiagramLabel extends HBox {
 
         Glyph glyph = GlyphUtils.getOutputGlyph(walletTx, payment);
         String text = (toNode != null || spConsolidation ? "Consolidate " : (toWallet == null ? "Pay " : "Receive ")) + transactionDiagram.getCoinValue(payment.getAmount()) + " to " + payment;
+        if(payment.getAddress() instanceof TreasuryAddress) {
+            text = DepositLabels.getDescription(walletTx.getTransaction(), output.getTransactionOutput(), payment.getLabel(), transactionDiagram.getCoinValue(payment.getAmount()));
+        }
 
         return getOutputLabel(glyph, text);
     }

@@ -1,5 +1,9 @@
 package com.sparrowwallet.sparrow.transaction;
 
+import com.sparrowwallet.drongo.drivechain.Drivechain;
+import com.sparrowwallet.drongo.drivechain.TreasuryAddress;
+import com.sparrowwallet.sparrow.drivechain.DepositLabels;
+import com.sparrowwallet.sparrow.drivechain.DepositService;
 import com.sparrowwallet.drongo.KeyPurpose;
 import com.sparrowwallet.drongo.SecureString;
 import com.sparrowwallet.drongo.Utils;
@@ -724,6 +728,7 @@ public class HeadersController extends TransactionFormController implements Init
             for(TransactionInput txInput : transaction.getInputs()) {
                 BlockTransactionHashIndex selectedTxo = walletTxos.keySet().stream().filter(txo -> txInput.getOutpoint().getHash().equals(txo.getHash()) && txInput.getOutpoint().getIndex() == txo.getIndex())
                         .findFirst().orElse(getBlockTransactionInput(walletInputTransactions, txInput));
+                labelTreasury(selectedTxo, txInput, inputTransactions);
                 selectedTxos.put(selectedTxo, walletTxos.get(selectedTxo));
             }
 
@@ -747,7 +752,8 @@ public class HeadersController extends TransactionFormController implements Init
                         outputs.add(new WalletTransaction.ChangeOutput(txOutput, changeNode, txOutput.getValue()));
                     }
                 } else {
-                    Address toAddress = txOutput.getScript().getToAddress();
+                    OptionalInt slot = Drivechain.getSlot(txOutput.getScript());
+                    Address toAddress = slot.isPresent() ? new TreasuryAddress(slot.getAsInt()) : txOutput.getScript().getToAddress();
                     SilentPaymentAddress spAddress = headersForm.getSilentPaymentAddress(txOutput);
                     if(spAddress != null && wallet.getPolicyType() == PolicyType.SINGLE_SP && wallet.getSilentPaymentScanAddress().getChangeAddress().getSilentPaymentAddress().equals(spAddress)) {
                         if(transaction.getOutputs().size() == 4 && transaction.getOutputs().stream().anyMatch(txo -> txo != txOutput && txo.getValue() == txOutput.getValue())) {
@@ -771,6 +777,7 @@ public class HeadersController extends TransactionFormController implements Init
                         String label = headersForm.getName() == null || (headersForm.getName().startsWith("[") && headersForm.getName().endsWith("]") && headersForm.getName().length() == 8) ? null : headersForm.getName();
                         WalletNode receiveNode = receiveOutputScripts.get(txOutput.getScript());
                         label = receivedTxo != null ? receivedTxo.getLabel() : label;
+                        label = slot.isPresent() ? DepositLabels.getOutputLabel(transaction, txOutput.getIndex(), headersForm.getPsbt(), inputTransactions) : label;
                         if(toAddress != null || spAddress != null) {
                             Payment payment;
                             if(spAddress != null) {
@@ -817,14 +824,18 @@ public class HeadersController extends TransactionFormController implements Init
                             (u, v) -> { throw new IllegalStateException("Duplicate TXOs"); },
                             LinkedHashMap::new));
             selectedTxos.entrySet().forEach(entry -> entry.setValue(null));
+            Iterator<BlockTransactionHashIndex> txos = selectedTxos.keySet().iterator();
+            transaction.getInputs().forEach(txInput -> labelTreasury(txos.next(), txInput, inputTransactions));
 
             List<Payment> payments = new ArrayList<>();
             List<WalletTransaction.Output> outputs = new ArrayList<>();
             for(TransactionOutput txOutput : transaction.getOutputs()) {
-                Address address = txOutput.getScript().getToAddress();
+                OptionalInt slot = Drivechain.getSlot(txOutput.getScript());
+                Address address = slot.isPresent() ? new TreasuryAddress(slot.getAsInt()) : txOutput.getScript().getToAddress();
                 SilentPaymentAddress silentPaymentAddress = headersForm.getSilentPaymentAddress(txOutput);
                 BlockTransactionHashIndex receivedTxo = getBlockTransactionOutput(txOutput);
                 String label = receivedTxo != null ? receivedTxo.getLabel() : null;
+                label = slot.isPresent() ? DepositLabels.getOutputLabel(transaction, txOutput.getIndex(), headersForm.getPsbt(), inputTransactions) : label;
                 if(address != null || silentPaymentAddress != null) {
                     Payment payment = (silentPaymentAddress == null ?
                             new Payment(address, label, txOutput.getValue(), false) :
@@ -838,6 +849,13 @@ public class HeadersController extends TransactionFormController implements Init
             }
 
             return new WalletTransaction(null, transaction, Collections.emptyList(), List.of(selectedTxos), payments, outputs, Collections.emptyMap(), fee.getValue(), inputTransactions);
+        }
+    }
+
+    private void labelTreasury(BlockTransactionHashIndex txo, TransactionInput txInput, Map<Sha256Hash, BlockTransaction> inputTransactions) {
+        TransactionOutput spent = DepositLabels.getSpentOutput(txInput, txInput.getIndex(), headersForm.getPsbt(), inputTransactions);
+        if(DepositLabels.getTreasuryLabel(spent) != null) {
+            txo.setLabel(DepositLabels.getTreasuryLabel(spent));
         }
     }
 
@@ -1428,6 +1446,24 @@ public class HeadersController extends TransactionFormController implements Init
 
     public void broadcastTransaction(ActionEvent event) {
         broadcastButton.setDisable(true);
+        if(Drivechain.isDeposit(headersForm.getTransaction())) {
+            //The treasury may have moved on while the deposit was being signed
+            DepositService.CheckService checkService = new DepositService.CheckService(headersForm.getTransaction());
+            checkService.setOnSucceeded(_ -> broadcastTransaction());
+            checkService.setOnFailed(failedEvent -> {
+                Throwable e = failedEvent.getSource().getException();
+                log.error("Deposit not broadcast", e);
+                AppServices.showErrorDialog("Deposit not broadcast", e.getMessage());
+                broadcastButton.setDisable(false);
+                broadcastButton.requestFocus();
+            });
+            checkService.start();
+        } else {
+            broadcastTransaction();
+        }
+    }
+
+    private void broadcastTransaction() {
         if(headersForm.getPsbt() != null) {
             if(!extractTransaction()) {
                 broadcastButton.setDisable(false);

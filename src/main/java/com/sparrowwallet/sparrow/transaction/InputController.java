@@ -9,6 +9,7 @@ import com.sparrowwallet.drongo.psbt.PSBTInput;
 import com.sparrowwallet.drongo.wallet.BlockTransaction;
 import com.sparrowwallet.drongo.wallet.Keystore;
 import com.sparrowwallet.drongo.wallet.Wallet;
+import com.sparrowwallet.sparrow.drivechain.DepositLabels;
 import com.sparrowwallet.sparrow.EventManager;
 import com.sparrowwallet.sparrow.control.*;
 import com.sparrowwallet.sparrow.event.*;
@@ -233,6 +234,11 @@ public class InputController extends TransactionFormController implements Initia
     private void updateSpends(TransactionOutput output) {
         if (output != null) {
             spends.setValue(output.getValue());
+            if(DepositLabels.getTreasuryLabel(output) != null) {
+                from.setVisible(true);
+                address.setText(DepositLabels.getTreasuryLabel(output));
+                return;
+            }
             try {
                 Address[] addresses = output.getScript().getToAddresses();
                 from.setVisible(true);
@@ -363,7 +369,9 @@ public class InputController extends TransactionFormController implements Initia
 
     private void updateSignatures(PSBTInput psbtInput) {
         signatures.setText("Unknown");
-        if(inputForm.getPsbtInput() != null) {
+        if(inputForm.getPsbtInput() != null && inputForm.getPsbtInput().isTreasury()) {
+            signatures.setText("Not required");
+        } else if(inputForm.getPsbtInput() != null) {
             int reqSigs = -1;
             if(psbtInput.getUtxo() != null && psbtInput.getSigningScript() != null) {
                 try {

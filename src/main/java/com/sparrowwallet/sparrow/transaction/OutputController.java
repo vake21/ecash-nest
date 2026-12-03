@@ -7,6 +7,7 @@ import com.sparrowwallet.drongo.protocol.TransactionInput;
 import com.sparrowwallet.drongo.protocol.TransactionOutput;
 import com.sparrowwallet.drongo.silentpayments.SilentPaymentAddress;
 import com.sparrowwallet.drongo.wallet.*;
+import com.sparrowwallet.sparrow.drivechain.DepositLabels;
 import com.sparrowwallet.sparrow.AppServices;
 import com.sparrowwallet.sparrow.EventManager;
 import com.sparrowwallet.sparrow.control.*;
@@ -91,7 +92,10 @@ public class OutputController extends TransactionFormController implements Initi
         to.setVisible(false);
         Address toAddress = txOutput.getScript().getToAddress();
         SilentPaymentAddress silentPaymentAddress = outputForm.getSilentPaymentAddress(txOutput);
-        if(toAddress != null) {
+        if(DepositLabels.getTreasuryLabel(txOutput) != null) {
+            to.setVisible(true);
+            address.setText(DepositLabels.getTreasuryLabel(txOutput));
+        } else if(toAddress != null) {
             to.setVisible(true);
             address.setAddress(toAddress);
         } else if(silentPaymentAddress != null) {
