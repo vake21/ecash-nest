@@ -14,6 +14,7 @@ import com.google.common.eventbus.Subscribe;
 import com.sparrowwallet.sparrow.AppServices;
 import com.sparrowwallet.sparrow.EventManager;
 import com.sparrowwallet.sparrow.drivechain.DepositService;
+import com.sparrowwallet.sparrow.drivechain.SidechainBadge;
 import com.sparrowwallet.sparrow.event.*;
 import com.sparrowwallet.sparrow.UnitFormat;
 import com.sparrowwallet.sparrow.control.CoinTextFormatter;
@@ -209,11 +210,13 @@ public class DepositController extends WalletFormController implements Initializ
         String maxMessage = updateMax();
         String message = maxMessage == null ? "" : maxMessage;
         sidechain.setText("");
+        sidechain.setGraphic(null);
         boolean valid = false;
         if(!address.getText().isBlank()) {
             try {
                 DepositAddress depositAddress = DepositAddress.fromString(address.getText());
                 sidechain.setText(Drivechain.getName(depositAddress.slot()) + " (slot " + depositAddress.slot() + ")");
+                sidechain.setGraphic(SidechainBadge.create(depositAddress.slot(), 22));
                 Long sats = getAmount();
                 Double rate = getFeeRate();
                 if(!max.isSelected() && sats == null) {
@@ -324,7 +327,7 @@ public class DepositController extends WalletFormController implements Initializ
                 " ECX already in the sidechain. That is not coming from your wallet.\n\nMoving ECX back from a sidechain is started from the sidechain's own wallet, needs approval by miners, and can take a long time.";
         ButtonType back = new ButtonType("Back", ButtonBar.ButtonData.CANCEL_CLOSE);
         ButtonType proceed = new ButtonType("Create Transaction", ButtonBar.ButtonData.OK_DONE);
-        Optional<ButtonType> choice = AppServices.showAlertDialog("Review Deposit", text, Alert.AlertType.CONFIRMATION, back, proceed);
+        Optional<ButtonType> choice = AppServices.showAlertDialog("Review Deposit", text, Alert.AlertType.CONFIRMATION, SidechainBadge.create(state.sidechain().slot(), 48), back, proceed);
         return choice.isPresent() && choice.get() == proceed;
     }
 
