@@ -77,6 +77,8 @@ public class DepositController extends WalletFormController implements Initializ
     private UnitFormat format;
     private BitcoinUnit unit;
     private boolean working;
+    //Set while the app itself changes the amount, so only typing turns Max off
+    private boolean settingAmount;
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -90,12 +92,25 @@ public class DepositController extends WalletFormController implements Initializ
         sidechainField.visibleProperty().bind(sidechain.textProperty().isNotEmpty());
 
         updateUnit(Config.get().getUnitFormat(), Config.get().getBitcoinUnit());
+        //The amount stays typeable: typing turns Max off, and Max fills in the most that can be deposited
         max.selectedProperty().addListener((_, _, selected) -> {
-            amount.setDisable(selected);
-            if(!selected) {
-                amount.setText("");
+            if(!selected && !settingAmount) {
+                setAmountText("");
             }
             update();
+        });
+        amount.textProperty().addListener((_, _, _) -> {
+            if(!settingAmount && max.isSelected()) {
+                settingAmount = true;
+                max.setSelected(false);
+                settingAmount = false;
+            }
+        });
+        //Clicking into the maximum selects it, so typing replaces it rather than adding to it
+        amount.focusedProperty().addListener((_, _, focused) -> {
+            if(focused && max.isSelected()) {
+                Platform.runLater(amount::selectAll);
+            }
         });
         feeRate.setText(getInitialFeeRate());
 
@@ -114,11 +129,20 @@ public class DepositController extends WalletFormController implements Initializ
         Long sats = unit == null ? null : getAmount();
         format = unitFormat == null ? UnitFormat.DOT : unitFormat;
         unit = bitcoinUnit == null || bitcoinUnit == BitcoinUnit.AUTO ? getWalletForm().getWallet().getAutoUnit() : bitcoinUnit;
-        amount.setText("");
+        setAmountText("");
         amount.setTextFormatter(new CoinTextFormatter(format, unit));
         unitLabel.setText(unit == BitcoinUnit.BTC ? "ECX" : "sats");
         if(sats != null) {
-            amount.setText(unit == BitcoinUnit.BTC ? format.formatBtcValue(sats) : format.formatSatsValue(sats));
+            setAmountText(unit == BitcoinUnit.BTC ? format.formatBtcValue(sats) : format.formatSatsValue(sats));
+        }
+    }
+
+    private void setAmountText(String text) {
+        settingAmount = true;
+        try {
+            amount.setText(text);
+        } finally {
+            settingAmount = false;
         }
     }
 
@@ -139,7 +163,7 @@ public class DepositController extends WalletFormController implements Initializ
     private void clear(ActionEvent event) {
         address.clear();
         max.setSelected(false);
-        amount.setText("");
+        setAmountText("");
         feeRate.setText(getInitialFeeRate());
         update();
     }
@@ -176,7 +200,7 @@ public class DepositController extends WalletFormController implements Initializ
         }
 
         if(!amount.getText().equals(text)) {
-            amount.setText(text);
+            setAmountText(text);
         }
         return message;
     }
@@ -239,7 +263,7 @@ public class DepositController extends WalletFormController implements Initializ
     private void setWorking(boolean working, String message) {
         this.working = working;
         address.setDisable(working);
-        amount.setDisable(working || max.isSelected());
+        amount.setDisable(working);
         max.setDisable(working);
         feeRate.setDisable(working);
         update();
