@@ -12,16 +12,21 @@ import com.sparrowwallet.sparrow.net.ScriptHashTx;
 import com.sparrowwallet.sparrow.net.ServerException;
 import javafx.concurrent.Service;
 import javafx.concurrent.Task;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.function.Function;
 
 /**
  * Finds the current treasury of a sidechain. The enforcer and the Electrum server must agree on it.
  */
 public class DepositService {
+    private static final Logger log = LoggerFactory.getLogger(DepositService.class);
+
     private final EnforcerClient enforcerClient = new EnforcerClient();
 
     public record SidechainState(Sidechain sidechain, Optional<Treasury> treasury) {
@@ -37,7 +42,15 @@ public class DepositService {
         ElectrumServer electrumServer = new ElectrumServer();
         List<ScriptHashTx> history = electrumServer.getScriptHistory(Drivechain.getTreasuryScript(slot));
         Optional<EnforcerClient.Ctip> optCtip = enforcerClient.getCtip(slot);
-        checkHistory(history, optCtip.map(EnforcerClient.Ctip::txid).orElse(null), sidechain);
+        checkHistory(history, optCtip.orElse(null), txid -> {
+            try {
+                BlockTransaction unconfirmed = electrumServer.getTransaction(txid);
+                return unconfirmed == null ? null : unconfirmed.getTransaction();
+            } catch(ServerException e) {
+                log.warn("Could not fetch unconfirmed treasury transaction " + txid, e);
+                return null;
+            }
+        }, sidechain);
         if(optCtip.isEmpty()) {
             return new SidechainState(sidechain, Optional.empty());
         }
@@ -48,13 +61,29 @@ public class DepositService {
     }
 
     /**
-     * The history of the treasury script must end with the transaction that the enforcer says created the current treasury
+     * The confirmed history of the treasury script must end with the transaction that the enforcer says created the current treasury,
+     * and no unconfirmed transaction may already spend that treasury. An unconfirmed transaction that pays to the treasury script
+     * without spending the current treasury is not a valid deposit, can never be mined, and so does not block a new one.
+     *
+     * @param unconfirmedTx returns an unconfirmed transaction by txid, or null where it could not be fetched
      */
-    static void checkHistory(List<ScriptHashTx> history, Sha256Hash ctipTxid, Sidechain sidechain) throws IOException {
-        if(history.stream().anyMatch(tx -> tx.height <= 0)) {
-            throw new IOException("Another deposit to or withdrawal from " + sidechain + " is waiting to be confirmed. Only one can be made at a time, so try again after the next block.");
+    static void checkHistory(List<ScriptHashTx> history, EnforcerClient.Ctip ctip, Function<Sha256Hash, Transaction> unconfirmedTx, Sidechain sidechain) throws IOException {
+        for(ScriptHashTx tx : history) {
+            if(tx.height > 0) {
+                continue;
+            }
+            Transaction transaction = ctip == null ? null : unconfirmedTx.apply(Sha256Hash.wrap(tx.tx_hash));
+            boolean spendsTreasury = transaction == null || transaction.getInputs().stream()
+                    .anyMatch(input -> input.getOutpoint().getHash().equals(ctip.txid()) && input.getOutpoint().getIndex() == ctip.index());
+            if(spendsTreasury) {
+                throw new IOException("Another deposit to or withdrawal from " + sidechain + " is waiting to be confirmed. Only one can be made at a time, so try again after the next block.");
+            }
+            log.info("Ignoring unconfirmed transaction " + tx.tx_hash + " to the " + sidechain + " treasury, which does not spend the current treasury and so cannot be mined");
         }
-        String last = history.isEmpty() ? null : history.getLast().tx_hash;
+
+        Sha256Hash ctipTxid = ctip == null ? null : ctip.txid();
+        List<ScriptHashTx> confirmed = history.stream().filter(tx -> tx.height > 0).toList();
+        String last = confirmed.isEmpty() ? null : confirmed.getLast().tx_hash;
         if(ctipTxid == null ? last != null : !ctipTxid.toString().equals(last)) {
             throw new IOException("The enforcer and the server do not agree on the current treasury of " + sidechain + ". One may be behind the other, so try again shortly.");
         }

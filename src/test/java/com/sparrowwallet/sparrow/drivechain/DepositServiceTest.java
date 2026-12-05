@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 public class DepositServiceTest {
     private static final String TXID = "8626422f5ffa61d06cf333ccd7b44f21c3b07c1c44baed2829beb92dc2905811";
@@ -39,14 +40,35 @@ public class DepositServiceTest {
     public void historyMustEndWithTheTreasury() throws Exception {
         ScriptHashTx old = new ScriptHashTx(100, "00".repeat(32), null), current = new ScriptHashTx(101, TXID, null);
         Sha256Hash txid = Sha256Hash.wrap(TXID);
-        DepositService.checkHistory(List.of(old, current), txid, THUNDER);
-        DepositService.checkHistory(List.of(), null, THUNDER);
-        Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(current, old), txid, THUNDER));
-        Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(), txid, THUNDER));
-        Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(old), null, THUNDER));
+        EnforcerClient.Ctip ctip = new EnforcerClient.Ctip(txid, 0, 5000);
+        Function<Sha256Hash, Transaction> none = _ -> null;
+        DepositService.checkHistory(List.of(old, current), ctip, none, THUNDER);
+        DepositService.checkHistory(List.of(), null, none, THUNDER);
+        Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(current, old), ctip, none, THUNDER));
+        Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(), ctip, none, THUNDER));
+        Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(old), null, none, THUNDER));
+
+        //An unconfirmed spend of the current treasury blocks a new deposit, as does one that cannot be fetched
+        Transaction competing = spending(txid, 0);
+        Transaction invalid = spending(Sha256Hash.wrap("22".repeat(32)), 0);
         for(int height : new int[] {0, -1}) {
-            Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(current, new ScriptHashTx(height, "11".repeat(32), null)), txid, THUNDER));
+            ScriptHashTx pending = new ScriptHashTx(height, competing.getTxId().toString(), null);
+            Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(current, pending), ctip, _ -> competing, THUNDER));
+            Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(current, pending), ctip, none, THUNDER));
+            Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(current, pending), null, _ -> competing, THUNDER));
+            //One paying to the treasury script without spending the treasury can never be mined, so is ignored
+            ScriptHashTx stuck = new ScriptHashTx(height, invalid.getTxId().toString(), null);
+            DepositService.checkHistory(List.of(old, current, stuck), ctip, _ -> invalid, THUNDER);
+            //Spending another output of the treasury transaction is not spending the treasury
+            DepositService.checkHistory(List.of(old, current, stuck), ctip, _ -> spending(txid, 1), THUNDER);
         }
+    }
+
+    private static Transaction spending(Sha256Hash txid, int index) {
+        Transaction transaction = new Transaction();
+        transaction.addInput(txid, index, new Script(new byte[0]));
+        transaction.addOutput(6000, Drivechain.getTreasuryScript(9));
+        return transaction;
     }
 
     @Test
