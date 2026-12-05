@@ -21,7 +21,7 @@
                         <Button text="Scan QR" onAction="#scan" />
                     </Field>
                     <Field fx:id="sidechainField" text="Sidechain:">
-                        <Label fx:id="sidechain" graphicTextGap="8" />
+                        <Label fx:id="sidechain" />
                     </Field>
                     <Field text="Amount:">
                         <TextField fx:id="amount" maxWidth="180" />
