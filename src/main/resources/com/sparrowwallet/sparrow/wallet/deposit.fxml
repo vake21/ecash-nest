@@ -37,10 +37,20 @@
                 </Fieldset>
             </Form>
             <Label fx:id="status" wrapText="true" minHeight="40" />
+            <Form>
+                <Fieldset text="Past Deposits" styleClass="header">
+                    <Label wrapText="true" text="Deposits made from this wallet, newest first. Double-click one to open its transaction." />
+                </Fieldset>
+            </Form>
+            <TableView fx:id="pastDeposits" VBox.vgrow="ALWAYS" minHeight="120">
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN" /></columnResizePolicy>
+                <placeholder><Label text="This wallet has not made any deposits yet." /></placeholder>
+            </TableView>
         </VBox>
     </center>
     <bottom>
         <HBox alignment="CENTER_RIGHT" spacing="20">
+            <BorderPane.margin><Insets top="15" /></BorderPane.margin>
             <Button fx:id="clearButton" text="Clear" onAction="#clear" prefWidth="140" />
             <Button fx:id="createButton" text="Create Deposit" onAction="#create" prefWidth="170" />
         </HBox>

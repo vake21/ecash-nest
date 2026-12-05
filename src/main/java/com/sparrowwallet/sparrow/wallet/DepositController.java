@@ -14,11 +14,15 @@ import com.google.common.eventbus.Subscribe;
 import com.sparrowwallet.sparrow.AppServices;
 import com.sparrowwallet.sparrow.EventManager;
 import com.sparrowwallet.sparrow.drivechain.DepositService;
+import com.sparrowwallet.sparrow.drivechain.PastDeposits;
 import com.sparrowwallet.sparrow.event.*;
 import com.sparrowwallet.sparrow.UnitFormat;
 import com.sparrowwallet.sparrow.control.CoinTextFormatter;
 import com.sparrowwallet.sparrow.control.QRScanDialog;
 import com.sparrowwallet.sparrow.io.Config;
+import com.sparrowwallet.sparrow.net.ElectrumServer;
+import com.sparrowwallet.sparrow.net.ServerException;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.application.Platform;
 import javafx.concurrent.Service;
 import javafx.concurrent.Task;
@@ -33,7 +37,10 @@ import org.slf4j.LoggerFactory;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URL;
+import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 public class DepositController extends WalletFormController implements Initializable {
     private static final Logger log = LoggerFactory.getLogger(DepositController.class);
@@ -73,6 +80,15 @@ public class DepositController extends WalletFormController implements Initializ
 
     @FXML
     private Button createButton;
+
+    @FXML
+    private TableView<PastDeposits.PastDeposit> pastDeposits;
+
+    //Transactions fetched from the server to show past deposits' amounts and fees, such as the treasury each deposit spent
+    private static final Map<Sha256Hash, Transaction> fetchedTransactions = new ConcurrentHashMap<>();
+    //Asked for once per connection, so one the server cannot provide is not asked for again on every history change
+    private static final Set<Sha256Hash> requestedTransactions = ConcurrentHashMap.newKeySet();
+    private FetchService fetchService;
 
     private UnitFormat format;
     private BitcoinUnit unit;
@@ -118,6 +134,70 @@ public class DepositController extends WalletFormController implements Initializ
         amount.textProperty().addListener((_, _, _) -> update());
         feeRate.textProperty().addListener((_, _, _) -> update());
         update();
+
+        initializePastDeposits();
+        refreshPastDeposits();
+    }
+
+    private void initializePastDeposits() {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+        TableColumn<PastDeposits.PastDeposit, String> date = column("Date", 130, deposit -> deposit.isConfirmed() && deposit.date() != null ? dateFormat.format(deposit.date()) : "Waiting for a block");
+        TableColumn<PastDeposits.PastDeposit, String> block = column("Block", 80, deposit -> deposit.isConfirmed() ? String.format("%,d", deposit.height()) : "Pending");
+        TableColumn<PastDeposits.PastDeposit, String> sidechainColumn = column("Sidechain", 140, deposit -> Drivechain.getName(deposit.slot()) + " (slot " + deposit.slot() + ")");
+        TableColumn<PastDeposits.PastDeposit, String> amountColumn = column("Amount", 130, deposit -> deposit.amount() == null ? "..." : formatAmount(deposit.amount()));
+        TableColumn<PastDeposits.PastDeposit, String> fee = column("Fee", 90, deposit -> deposit.fee() == null ? "..." : format.formatSatsValue(deposit.fee()) + " sats");
+        TableColumn<PastDeposits.PastDeposit, String> sidechainAddress = column("Sidechain Address", 200, deposit -> deposit.sidechainAddress() == null ? "Not readable" : deposit.sidechainAddress());
+        amountColumn.setStyle("-fx-alignment: CENTER-RIGHT;");
+        fee.setStyle("-fx-alignment: CENTER-RIGHT;");
+        block.setStyle("-fx-alignment: CENTER-RIGHT;");
+        pastDeposits.getColumns().setAll(List.of(date, block, sidechainColumn, amountColumn, fee, sidechainAddress));
+
+        pastDeposits.setRowFactory(_ -> {
+            TableRow<PastDeposits.PastDeposit> row = new TableRow<>();
+            row.setOnMouseClicked(event -> {
+                if(event.getClickCount() == 2 && !row.isEmpty()) {
+                    EventManager.get().post(new ViewTransactionEvent(pastDeposits.getScene().getWindow(), row.getItem().blockTransaction()));
+                }
+            });
+            row.itemProperty().addListener((_, _, deposit) -> row.setTooltip(deposit == null ? null : new Tooltip("Transaction " + deposit.txid())));
+            return row;
+        });
+    }
+
+    private static TableColumn<PastDeposits.PastDeposit, String> column(String title, double width, Function<PastDeposits.PastDeposit, String> text) {
+        TableColumn<PastDeposits.PastDeposit, String> column = new TableColumn<>(title);
+        column.setPrefWidth(width);
+        column.setSortable(false);
+        column.setCellValueFactory(cell -> new ReadOnlyStringWrapper(text.apply(cell.getValue())));
+        return column;
+    }
+
+    private String formatAmount(long sats) {
+        return unit == BitcoinUnit.BTC ? format.formatBtcValue(sats) + " ECX" : format.formatSatsValue(sats) + " sats";
+    }
+
+    private void refreshPastDeposits() {
+        Wallet wallet = getWalletForm().getWallet();
+        pastDeposits.getItems().setAll(PastDeposits.find(wallet, fetchedTransactions::get));
+        pastDeposits.refresh();
+
+        Set<Sha256Hash> missing = new LinkedHashSet<>(PastDeposits.getMissingTransactions(wallet, fetchedTransactions::get));
+        missing.removeAll(requestedTransactions);
+        if(missing.isEmpty() || !AppServices.isConnected() || (fetchService != null && fetchService.isRunning())) {
+            return;
+        }
+
+        requestedTransactions.addAll(missing);
+        fetchService = new FetchService(missing);
+        fetchService.setOnSucceeded(_ -> {
+            fetchedTransactions.putAll(fetchService.getValue());
+            refreshPastDeposits();
+        });
+        fetchService.setOnFailed(_ -> {
+            log.warn("Could not fetch the transactions spent by past deposits", fetchService.getException());
+            requestedTransactions.removeAll(missing);
+        });
+        fetchService.start();
     }
 
     private String getInitialFeeRate() {
@@ -332,29 +412,64 @@ public class DepositController extends WalletFormController implements Initializ
     public void unitFormatChanged(UnitFormatChangedEvent event) {
         updateUnit(event.getUnitFormat(), event.getBitcoinUnit());
         update();
+        pastDeposits.refresh();
     }
 
     @Subscribe
     public void bitcoinUnitChanged(BitcoinUnitChangedEvent event) {
         updateUnit(Config.get().getUnitFormat(), event.getBitcoinUnit());
         update();
+        pastDeposits.refresh();
     }
 
     @Subscribe
     public void walletHistoryChanged(WalletHistoryChangedEvent event) {
-        if(event.getWallet().equals(getWalletForm().getWallet()) && max.isSelected()) {
-            update();
+        if(event.getWallet().equals(getWalletForm().getWallet())) {
+            if(max.isSelected()) {
+                update();
+            }
+            refreshPastDeposits();
         }
     }
 
     @Subscribe
     public void connection(ConnectionEvent event) {
-        Platform.runLater(this::update);
+        requestedTransactions.clear();
+        Platform.runLater(() -> {
+            update();
+            refreshPastDeposits();
+        });
     }
 
     @Subscribe
     public void disconnection(DisconnectionEvent event) {
         Platform.runLater(this::update);
+    }
+
+    private static class FetchService extends Service<Map<Sha256Hash, Transaction>> {
+        private final Set<Sha256Hash> txids;
+
+        public FetchService(Set<Sha256Hash> txids) {
+            this.txids = txids;
+        }
+
+        @Override
+        protected Task<Map<Sha256Hash, Transaction>> createTask() {
+            return new Task<>() {
+                @Override
+                protected Map<Sha256Hash, Transaction> call() throws ServerException {
+                    ElectrumServer electrumServer = new ElectrumServer();
+                    Map<Sha256Hash, Transaction> fetched = new HashMap<>();
+                    for(Sha256Hash txid : txids) {
+                        BlockTransaction blockTransaction = electrumServer.getTransaction(txid);
+                        if(blockTransaction != null && blockTransaction.getTransaction() != null) {
+                            fetched.put(txid, blockTransaction.getTransaction());
+                        }
+                    }
+                    return fetched;
+                }
+            };
+        }
     }
 
     private static class BuildService extends Service<WalletTransaction> {
