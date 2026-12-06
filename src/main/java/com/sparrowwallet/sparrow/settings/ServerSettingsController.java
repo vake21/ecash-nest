@@ -18,6 +18,7 @@ import com.sparrowwallet.sparrow.control.TextFieldValidator;
 import com.sparrowwallet.sparrow.control.UnlabeledToggleSwitch;
 import com.sparrowwallet.sparrow.event.*;
 import com.sparrowwallet.sparrow.glyphfont.FontAwesome5;
+import com.sparrowwallet.sparrow.drivechain.BitWindow;
 import com.sparrowwallet.sparrow.drivechain.EnforcerClient;
 import com.sparrowwallet.sparrow.io.Config;
 import com.sparrowwallet.sparrow.io.Server;
@@ -72,6 +73,17 @@ public class ServerSettingsController extends SettingsDetailController {
 
     @FXML
     private TextField enforcerUrl;
+
+    @FXML
+    private Field bitWindowField;
+
+    @FXML
+    private Label bitWindowStatus;
+
+    @FXML
+    private Button useBitWindow;
+
+    private BitWindow.Status bitWindow;
 
     @FXML
     private Form publicElectrumForm;
@@ -200,6 +212,21 @@ public class ServerSettingsController extends SettingsDetailController {
         enforcerUrl.setPromptText(EnforcerClient.DEFAULT_URL);
         enforcerUrl.setText(config.getEnforcerUrl() == null ? "" : config.getEnforcerUrl());
         enforcerUrl.textProperty().addListener((_, _, text) -> config.setEnforcerUrl(normalizeEnforcerUrl(text)));
+
+        bitWindowField.managedProperty().bind(bitWindowField.visibleProperty());
+        useBitWindow.setOnAction(_ -> useBitWindow(config));
+        //Checking contacts only this computer, but can take a few seconds, so it runs in the background
+        BitWindow.findSettings().ifPresent(settings -> {
+            Thread thread = new Thread(() -> {
+                BitWindow.Status status = BitWindow.check(settings);
+                Platform.runLater(() -> {
+                    bitWindow = status;
+                    updateBitWindow(config);
+                });
+            }, "BitWindow check");
+            thread.setDaemon(true);
+            thread.start();
+        });
 
         publicElectrumForm.managedProperty().bind(publicElectrumForm.visibleProperty());
         coreForm.managedProperty().bind(coreForm.visibleProperty());
@@ -1193,6 +1220,59 @@ public class ServerSettingsController extends SettingsDetailController {
                 setGraphic(null);
             }
         }
+    }
+
+    private void updateBitWindow(Config config) {
+        if(bitWindow == null) {
+            return;
+        }
+
+        bitWindowField.setVisible(true);
+        BitWindow.NodeSettings settings = bitWindow.settings();
+        if(!bitWindow.isNodeRunning()) {
+            bitWindowStatus.setText("Found on this computer, but its eCash node isn't running. Start BitWindow, then open Settings again.");
+            useBitWindow.setVisible(false);
+            return;
+        }
+
+        boolean inUse = isUsingBitWindow(config, settings);
+        bitWindowStatus.setText((inUse ? "In use, " : "Found, ") + getBitWindowState(bitWindow));
+        bitWindowStatus.setTooltip(new Tooltip((inUse ? "Swamp Wallet is using" : "Found") + " BitWindow on this computer. Its eCash node is at block " +
+                String.format("%,d", bitWindow.nodeHeight()) + (bitWindow.isEnforcerRunning() ? " and its enforcer at block " + String.format("%,d", bitWindow.enforcerHeight()) :
+                ", but its enforcer is not running, so deposits and withdrawal bundles cannot be checked") + "."));
+        useBitWindow.setVisible(!inUse);
+        useBitWindow.disableProperty().bind(coreHost.disabledProperty());
+    }
+
+    static String getBitWindowState(BitWindow.Status status) {
+        String node = String.format("%,d", status.nodeHeight());
+        if(!status.isEnforcerRunning()) {
+            return "at block " + node + ", enforcer not running";
+        }
+        if(status.enforcerHeight() == status.nodeHeight()) {
+            return "at block " + node;
+        }
+        return "node at block " + node + ", enforcer at " + String.format("%,d", status.enforcerHeight());
+    }
+
+    static boolean isUsingBitWindow(Config config, BitWindow.NodeSettings settings) {
+        return config.getServerType() == ServerType.BITCOIN_CORE && config.getCoreServer() != null
+                && config.getCoreServer().getUrl().replaceFirst("/$", "").equals(settings.rpcUrl())
+                && config.getCoreAuthType() == CoreAuthType.COOKIE && settings.dataDir().equals(config.getCoreDataDir())
+                && BitWindow.ENFORCER_URL.equals(config.getEnforcerUrl());
+    }
+
+    private void useBitWindow(Config config) {
+        BitWindow.NodeSettings settings = bitWindow.settings();
+        serverTypeToggleGroup.getToggles().stream().filter(toggle -> toggle.getUserData() == ServerType.BITCOIN_CORE).findFirst().ifPresent(serverTypeToggleGroup::selectToggle);
+        setCoreProtocol(Protocol.HTTP, "127.0.0.1");
+        coreHost.setText("127.0.0.1");
+        corePort.setText(Integer.toString(settings.rpcPort()));
+        setCoreServerInConfig(config);
+        coreAuthToggleGroup.getToggles().stream().filter(toggle -> toggle.getUserData() == CoreAuthType.COOKIE).findFirst().ifPresent(coreAuthToggleGroup::selectToggle);
+        coreDataDir.setText(settings.dataDir().getAbsolutePath());
+        enforcerUrl.setText(BitWindow.ENFORCER_URL);
+        updateBitWindow(config);
     }
 
     /**

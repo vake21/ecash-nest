@@ -69,6 +69,11 @@
             <Field text="Enforcer:">
                 <TextField fx:id="enforcerUrl" /><HelpLabel helpText="The sidechain enforcer used to make deposits to sidechains. Leave empty for the public one. BitWindow's own enforcer is at http://127.0.0.1:50051" />
             </Field>
+            <Field fx:id="bitWindowField" text="BitWindow:" visible="false">
+                <Label fx:id="bitWindowStatus" wrapText="true" />
+                <Button fx:id="useBitWindow" text="Use BitWindow" minWidth="-Infinity" />
+                <HelpLabel helpText="Uses the eCash node and enforcer that BitWindow runs on this computer, so nothing about your wallets is sent to outside servers. BitWindow must be running whenever Swamp Wallet is." />
+            </Field>
         </Fieldset>
     </Form>
 
