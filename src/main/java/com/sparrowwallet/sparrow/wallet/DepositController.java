@@ -65,6 +65,9 @@ public class DepositController extends WalletFormController implements Initializ
     private Label sidechain;
 
     @FXML
+    private Label sidechainAvailability;
+
+    @FXML
     private TextField amount;
 
     @FXML
@@ -100,6 +103,15 @@ public class DepositController extends WalletFormController implements Initializ
     private UnitFormat format;
     private BitcoinUnit unit;
     private boolean working;
+    //Whether the sidechain in the address can take a deposit now, checked in the background when the address is entered and on each new block
+    private DepositService.StateService availabilityService;
+    private int availabilitySlot = -1;
+    private Availability availability = Availability.UNKNOWN;
+    private String availabilityMessage;
+
+    enum Availability {
+        UNKNOWN, CHECKING, FREE, BUSY, UNCHECKED
+    }
     //Set while the app itself changes the amount, so only typing turns Max off
     private boolean settingAmount;
 
@@ -322,6 +334,9 @@ public class DepositController extends WalletFormController implements Initializ
             try {
                 DepositAddress depositAddress = DepositAddress.fromString(address.getText());
                 sidechain.setText(Drivechain.getName(depositAddress.slot()) + " (slot " + depositAddress.slot() + ")");
+                if(depositAddress.slot() != availabilitySlot) {
+                    checkAvailability(depositAddress.slot());
+                }
                 Long sats = getAmount();
                 Double rate = getFeeRate();
                 if(!max.isSelected() && sats == null) {
@@ -330,6 +345,8 @@ public class DepositController extends WalletFormController implements Initializ
                     message = "The minimum deposit is " + format.formatSatsValue(MIN_DEPOSIT) + " sats.";
                 } else if(rate == null || rate < AppServices.getMinimumRelayFeeRate()) {
                     message = "The fee rate must be at least " + AppServices.getMinimumRelayFeeRate() + " sats/vB.";
+                } else if(availability == Availability.BUSY) {
+                    message = availabilityMessage;
                 } else if(maxMessage == null) {
                     valid = true;
                     double suggested = getSuggestedFeeRate();
@@ -342,6 +359,9 @@ public class DepositController extends WalletFormController implements Initializ
                 message = e.getMessage();
             }
         }
+        if(sidechain.getText().isEmpty() && availabilitySlot >= 0) {
+            clearAvailability();
+        }
         if(!working) {
             status.setText(message);
         }
@@ -351,6 +371,68 @@ public class DepositController extends WalletFormController implements Initializ
         }
         clearButton.setDisable(working);
         createButton.setDisable(!valid || working);
+    }
+
+    private void checkAvailability(int slot) {
+        if(availabilityService != null) {
+            availabilityService.cancel();
+        }
+        availabilitySlot = slot;
+        if(!AppServices.isConnected()) {
+            showAvailability(Availability.UNKNOWN, null);
+            return;
+        }
+
+        showAvailability(Availability.CHECKING, null);
+        DepositService.StateService service = new DepositService.StateService(slot);
+        availabilityService = service;
+        service.setOnSucceeded(_ -> {
+            if(availabilityService == service) {
+                showAvailability(Availability.FREE, null);
+            }
+        });
+        service.setOnFailed(_ -> {
+            if(availabilityService == service) {
+                Throwable e = service.getException();
+                showAvailability(e instanceof DepositService.SidechainBusyException ? Availability.BUSY : Availability.UNCHECKED, e.getMessage());
+            }
+        });
+        service.start();
+    }
+
+    private void clearAvailability() {
+        if(availabilityService != null) {
+            availabilityService.cancel();
+            availabilityService = null;
+        }
+        availabilitySlot = -1;
+        showAvailability(Availability.UNKNOWN, null);
+    }
+
+    private void showAvailability(Availability availability, String message) {
+        this.availability = availability;
+        this.availabilityMessage = message;
+        sidechainAvailability.getStyleClass().removeAll("sidechain-free", "sidechain-busy");
+        sidechainAvailability.setTooltip(null);
+        switch(availability) {
+            case CHECKING -> sidechainAvailability.setText("Checking whether it is free...");
+            case FREE -> {
+                sidechainAvailability.setText("Free: a deposit can be made now");
+                sidechainAvailability.getStyleClass().add("sidechain-free");
+            }
+            case BUSY -> {
+                sidechainAvailability.setText("Busy: another deposit or withdrawal is waiting");
+                sidechainAvailability.getStyleClass().add("sidechain-busy");
+                sidechainAvailability.setTooltip(new Tooltip("Only one deposit or withdrawal per sidechain can be mined in each block. " +
+                        "This is checked again when the next block arrives."));
+            }
+            case UNCHECKED -> {
+                sidechainAvailability.setText("Could not check whether it is free");
+                sidechainAvailability.setTooltip(message == null ? null : new Tooltip(message));
+            }
+            default -> sidechainAvailability.setText("");
+        }
+        update();
     }
 
     private Long getAmount() {
@@ -469,6 +551,9 @@ public class DepositController extends WalletFormController implements Initializ
     public void connection(ConnectionEvent event) {
         requestedTransactions.clear();
         Platform.runLater(() -> {
+            if(availabilitySlot >= 0) {
+                checkAvailability(availabilitySlot);
+            }
             update();
             refreshPastDeposits();
         });
@@ -477,6 +562,16 @@ public class DepositController extends WalletFormController implements Initializ
     @Subscribe
     public void disconnection(DisconnectionEvent event) {
         Platform.runLater(this::update);
+    }
+
+    @Subscribe
+    public void newBlock(NewBlockEvent event) {
+        //A waiting deposit or withdrawal may have been mined, freeing the sidechain
+        Platform.runLater(() -> {
+            if(availabilitySlot >= 0 && !working) {
+                checkAvailability(availabilitySlot);
+            }
+        });
     }
 
     private static class FetchService extends Service<Map<Sha256Hash, Transaction>> {

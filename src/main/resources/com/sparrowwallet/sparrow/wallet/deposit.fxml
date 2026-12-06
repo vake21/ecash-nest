@@ -22,6 +22,7 @@
                     </Field>
                     <Field fx:id="sidechainField" text="Sidechain:">
                         <Label fx:id="sidechain" />
+                        <Label fx:id="sidechainAvailability" />
                     </Field>
                     <Field text="Amount:">
                         <TextField fx:id="amount" maxWidth="180" />

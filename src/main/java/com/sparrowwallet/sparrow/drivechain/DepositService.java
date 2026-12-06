@@ -36,6 +36,15 @@ public class DepositService {
 
     private final EnforcerClient enforcerClient = new EnforcerClient();
 
+    /**
+     * Another deposit to or withdrawal from the sidechain is waiting to be confirmed, and only one can be made per block
+     */
+    public static class SidechainBusyException extends IOException {
+        public SidechainBusyException(Sidechain sidechain) {
+            super("Another deposit to or withdrawal from " + sidechain + " is waiting to be confirmed. Only one can be made at a time, so try again after the next block.");
+        }
+    }
+
     public record SidechainState(Sidechain sidechain, Optional<Treasury> treasury) {
     }
 
@@ -91,7 +100,7 @@ public class DepositService {
             boolean spendsTreasury = transaction == null || transaction.getInputs().stream()
                     .anyMatch(input -> input.getOutpoint().getHash().equals(ctip.txid()) && input.getOutpoint().getIndex() == ctip.index());
             if(spendsTreasury) {
-                throw new IOException("Another deposit to or withdrawal from " + sidechain + " is waiting to be confirmed. Only one can be made at a time, so try again after the next block.");
+                throw new SidechainBusyException(sidechain);
             }
             log.info("Ignoring unconfirmed transaction " + tx.tx_hash + " to the " + sidechain + " treasury, which does not spend the current treasury and so cannot be mined");
         }
@@ -125,7 +134,7 @@ public class DepositService {
         Map<String, Object> unspent = txOut.apply(outpoint);
         if(unspent == null) {
             if(spendingTxid.apply(outpoint) != null) {
-                throw new IOException("Another deposit to or withdrawal from " + sidechain + " is waiting to be confirmed. Only one can be made at a time, so try again after the next block.");
+                throw new SidechainBusyException(sidechain);
             }
             throw new IOException("The enforcer and the node do not agree on the current treasury of " + sidechain + ". One may be behind the other, so try again shortly.");
         }

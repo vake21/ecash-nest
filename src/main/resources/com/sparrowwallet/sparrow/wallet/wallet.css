@@ -164,3 +164,11 @@
 .summary-row {
     -fx-font-weight: bold;
 }
+/* Whether a sidechain can take a deposit now, on the Deposit to Sidechain screen */
+.sidechain-free {
+    -fx-text-fill: #50a14f;
+}
+
+.sidechain-busy {
+    -fx-text-fill: #d19a00;
+}

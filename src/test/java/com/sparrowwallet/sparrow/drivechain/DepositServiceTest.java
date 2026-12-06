@@ -53,8 +53,8 @@ public class DepositServiceTest {
         Transaction invalid = spending(Sha256Hash.wrap("22".repeat(32)), 0);
         for(int height : new int[] {0, -1}) {
             ScriptHashTx pending = new ScriptHashTx(height, competing.getTxId().toString(), null);
-            Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(current, pending), ctip, _ -> competing, THUNDER));
-            Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(current, pending), ctip, none, THUNDER));
+            Assertions.assertThrows(DepositService.SidechainBusyException.class, () -> DepositService.checkHistory(List.of(current, pending), ctip, _ -> competing, THUNDER));
+            Assertions.assertThrows(DepositService.SidechainBusyException.class, () -> DepositService.checkHistory(List.of(current, pending), ctip, none, THUNDER));
             Assertions.assertThrows(IOException.class, () -> DepositService.checkHistory(List.of(current, pending), null, _ -> competing, THUNDER));
             //One paying to the treasury script without spending the treasury can never be mined, so is ignored
             ScriptHashTx stuck = new ScriptHashTx(height, invalid.getTxId().toString(), null);
@@ -137,13 +137,15 @@ public class DepositServiceTest {
 
     @Test
     public void nodeTreasuryWaitingSpend() {
-        IOException e = Assertions.assertThrows(IOException.class, () -> checkNode(null, "2222222222222222222222222222222222222222222222222222222222222222"));
+        IOException e = Assertions.assertThrows(DepositService.SidechainBusyException.class, () -> checkNode(null, "2222222222222222222222222222222222222222222222222222222222222222"));
         Assertions.assertTrue(e.getMessage().startsWith("Another deposit to or withdrawal from Thunder"), e.getMessage());
     }
 
     @Test
     public void nodeTreasurySpentInBlock() {
         IOException e = Assertions.assertThrows(IOException.class, () -> checkNode(null, null));
+        //Disagreement is not shown as the sidechain being busy
+        Assertions.assertFalse(e instanceof DepositService.SidechainBusyException);
         Assertions.assertTrue(e.getMessage().startsWith("The enforcer and the node do not agree"), e.getMessage());
     }
 
