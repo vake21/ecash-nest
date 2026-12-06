@@ -423,3 +423,153 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 .root .tab-pane > .tab-header-area > .tab-header-background {
     -fx-background-color: -fx-outer-border, #142019;
 }
+
+
+/* Gold Trim look (2026-12-06): near-black sidebar with a gold marker on the open page, gold headings and main
+   buttons, rounded controls and framed tables. Read-only values and in-cell buttons keep their plain look. */
+
+.root {
+    -fx-background: #0d1711;
+}
+
+.root .list-menu,
+.root .list-item {
+    -fx-background-color: #0a120d;
+    -fx-border-color: transparent #1d3326 transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.root .list-item {
+    -fx-text-fill: #9fb3a6;
+}
+
+.root .list-item * {
+    -fx-fill: #9fb3a6;
+}
+
+.root .list-item:hover {
+    -fx-background-color: #122019;
+}
+
+.root .list-item:selected {
+    -fx-background-color: linear-gradient(to right, #1b3426, #122019);
+    -fx-border-color: transparent #1d3326 transparent #e8a84a;
+    -fx-border-width: 0 1 0 4;
+    -fx-text-fill: #f2c47a;
+}
+
+.root .list-item:selected * {
+    -fx-fill: #e8a84a;
+}
+
+.root .form .fieldset.header .legend,
+.root .title-form .fieldset .legend {
+    -fx-font-size: 1.45em;
+    -fx-font-weight: bold;
+    -fx-text-fill: #e8a84a;
+}
+
+.root .text-field,
+.root .text-area,
+.root .combo-box-base,
+.root .choice-box,
+.root .button,
+.root .toggle-button,
+.root .menu-button,
+.root .split-menu-button {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+}
+
+.root .text-field,
+.root .combo-box-base {
+    -fx-background-color: #24402f, #142219;
+    -fx-background-insets: 0, 1;
+}
+
+.root .text-field:focused,
+.root .combo-box-base:focused {
+    -fx-background-color: #e8a84a, #142219;
+}
+
+.root .button:default {
+    -fx-base: #e8a84a;
+    -fx-background-color: #e8a84a;
+    -fx-text-fill: #1b1306;
+    -fx-font-weight: bold;
+}
+
+.root .button:default:hover {
+    -fx-background-color: #f2bb63;
+}
+
+.root .tree-table-view,
+.root .table-view {
+    -fx-background-color: #24402f, #101b15;
+    -fx-background-radius: 8;
+    -fx-background-insets: 0, 1;
+    -fx-padding: 1;
+}
+
+.root .tree-table-view .column-header,
+.root .table-view .column-header,
+.root .tree-table-view .column-header-background,
+.root .table-view .column-header-background,
+.root .tree-table-view .filler,
+.root .table-view .filler {
+    -fx-background-color: #15261c;
+    -fx-border-color: transparent;
+    -fx-size: 32;
+}
+
+.root .tree-table-view .column-header .label,
+.root .table-view .column-header .label {
+    -fx-text-fill: #c9a061;
+    -fx-font-weight: bold;
+}
+
+.root .tree-table-row-cell,
+.root .table-row-cell {
+    -fx-cell-size: 30;
+    -fx-border-color: transparent;
+}
+
+.root .tree-table-row-cell .tree-table-cell,
+.root .table-row-cell .table-cell {
+    -fx-border-color: transparent;
+}
+
+.root .tree-table-row-cell:selected,
+.root .table-row-cell:selected {
+    -fx-background-color: #2a4a36;
+}
+
+#tabs > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: #1b3426;
+    -fx-border-color: transparent transparent #e8a84a transparent;
+    -fx-border-width: 0 0 3 0;
+    -fx-background-radius: 8 8 0 0;
+}
+
+#tabs > .tab-header-area > .tab-header-background {
+    -fx-background-color: #0a120d;
+}
+
+.root .copyable-label,
+.root .copyable-label:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.root .entry-cell .button,
+.root .entry-cell .button:hover {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.root .button:default:disabled {
+    -fx-background-color: #7a6238;
+    -fx-text-fill: #2a1f0c;
+    -fx-opacity: 0.6;
+}
