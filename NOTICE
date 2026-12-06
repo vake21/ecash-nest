@@ -16,8 +16,8 @@ THIRD-PARTY MATERIAL IN THIS REPOSITORY
   bwt native libraries        MIT               licenses/MIT-bwt.txt (these builds come from Sparrow; they also contain Rust libraries under their own licences)
   Ripemd160.java (drongo)     MIT               licenses/MIT-ProjectNayuki.txt
   Source files derived from other projects keep their own copyright headers (Apache-2.0 or MIT).
-  Alligator reference photo   Public domain     src/main/deploy/artwork/README.md
-Logos of hardware wallets, explorers and other services belong to their owners and are used only to identify them.
+Logos of hardware wallets, explorers, sidechains and other services belong to their owners and are used only to
+identify them (sidechain logos: src/main/resources/image/sidechains/SOURCES.md).
 
 LIBRARIES DOWNLOADED BY THE BUILD
 Gradle downloads libraries under their own licences. They are not in this repository, but a packaged application
