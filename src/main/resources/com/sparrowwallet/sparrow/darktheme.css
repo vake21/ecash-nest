@@ -544,11 +544,35 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
     -fx-background-color: #2a4a36;
 }
 
-#tabs > .tab-header-area > .headers-region > .tab:selected {
-    -fx-background-color: #1b3426;
-    -fx-border-color: transparent transparent #e8a84a transparent;
-    -fx-border-width: 0 0 3 0;
+/* Wallet tabs: the open one is bright green with a gold underline; the others are dim */
+#tabs > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: #14231a;
     -fx-background-radius: 8 8 0 0;
+    -fx-border-color: #1f3328;
+    -fx-border-width: 1 1 0 1;
+    -fx-border-radius: 8 8 0 0;
+}
+
+#tabs > .tab-header-area > .headers-region > .tab .tab-label .label,
+#tabs > .tab-header-area > .headers-region > .tab .tab-label {
+    -fx-text-fill: #8fa397;
+}
+
+#tabs > .tab-header-area > .headers-region > .tab:hover {
+    -fx-background-color: #1c3125;
+}
+
+#tabs > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: linear-gradient(to bottom, #4a9e6a, #2c6e49);
+    -fx-border-color: #5cb07c #5cb07c #e8a84a #5cb07c;
+    -fx-border-width: 1 1 3 1;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-radius: 8 8 0 0;
+}
+
+#tabs > .tab-header-area > .headers-region > .tab:selected .tab-label .label,
+#tabs > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-text-fill: white;
 }
 
 #tabs > .tab-header-area > .tab-header-background {
