@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.io.satochip;
 
 import com.sparrowwallet.drongo.ExtendedKey;
@@ -204,7 +204,7 @@ public class SatoCardApi extends CardApi {
         // 2FA is optional, currently not supported in sparrow as it requires to send 2FA to a mobile app through a server.
         SatoCardStatus cardStatus = this.getStatus();
         if(cardStatus.needs2FA()) {
-            throw new CardException("Satochip 2FA is not (yet) supported within Swamp Wallet");
+            throw new CardException("Satochip 2FA is not (yet) supported within eCash Nest");
         }
 
         // derive the correct key in satochip
@@ -310,7 +310,7 @@ public class SatoCardApi extends CardApi {
                 // 2FA is optional, currently not supported in sparrow as it requires to send 2FA to a mobile app through a server.
                 SatoCardStatus cardStatus = getStatus();
                 if(cardStatus.needs2FA()) {
-                    throw new CardException("Satochip 2FA is not (yet) supported within Swamp Wallet");
+                    throw new CardException("Satochip 2FA is not (yet) supported within eCash Nest");
                 }
 
                 // verify PIN

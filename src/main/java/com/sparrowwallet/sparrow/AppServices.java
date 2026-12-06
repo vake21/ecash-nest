@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow;
 
 import com.google.common.eventbus.Subscribe;
@@ -1053,7 +1053,7 @@ public class AppServices {
             } else if(Storage.getCertificateFile(coreServer.getHost()) == null) {
                 warning.append("\nThe certificate presented by the node on the first connection will be trusted and required on all connections thereafter.\n");
             }
-            warning.append("\nConnecting to the ECX node RPC interface over an untrusted network is not recommended by either Swamp Wallet or ECX node. ");
+            warning.append("\nConnecting to the ECX node RPC interface over an untrusted network is not recommended by either eCash Nest or ECX node. ");
             warning.append("Consider using a node on this computer or your local network, connecting over a Tor onion address, or tunnelling to it over a VPN or SSH.");
 
             showWarningDialog("Remote ECX node", warning.toString());
@@ -1337,7 +1337,7 @@ public class AppServices {
 
     private static void openAuth47Uri(URI uri) {
         if(isWaitingForTor()) {
-            showErrorDialog("Tor Not Running", "Authentication must be done over Tor, which is not yet running. Try again once Swamp Wallet is connected.");
+            showErrorDialog("Tor Not Running", "Authentication must be done over Tor, which is not yet running. Try again once eCash Nest is connected.");
             return;
         }
 
@@ -1363,7 +1363,7 @@ public class AppServices {
 
     private static void openLnurlAuthUri(URI uri) {
         if(isWaitingForTor()) {
-            showErrorDialog("Tor Not Running", "Authentication must be done over Tor, which is not yet running. Try again once Swamp Wallet is connected.");
+            showErrorDialog("Tor Not Running", "Authentication must be done over Tor, which is not yet running. Try again once eCash Nest is connected.");
             return;
         }
 

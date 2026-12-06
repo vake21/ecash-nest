@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.net;
 
 import com.sparrowwallet.drongo.Network;
@@ -117,7 +117,7 @@ public class HeaderCheckpointVerificationTest {
             reader.start();
 
             ElectrumServerRpc rpc = new SimpleElectrumServerRpc();
-            rpc.getServerVersion(transport, "Swamp Wallet", ElectrumServer.SUPPORTED_VERSIONS);
+            rpc.getServerVersion(transport, "eCash Nest", ElectrumServer.SUPPORTED_VERSIONS);
 
             //The last pin must be buried, which is established by the server having the headers above it rather than by its announced tip
             int maxHeight = checkpoints.getMaxHeight();

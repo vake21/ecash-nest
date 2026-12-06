@@ -4,7 +4,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * What Swamp Wallet shows for a known sidechain besides its name: a logo, and where to find its own wallet
+ * What eCash Nest shows for a known sidechain besides its name: a logo, and where to find its own wallet
  *
  * @param logo the file in /image/sidechains, or null to show the name's initial
  * @param link the project's website or repository, or null if none is known

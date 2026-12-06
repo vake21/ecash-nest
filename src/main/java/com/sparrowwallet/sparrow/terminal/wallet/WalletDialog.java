@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.terminal.wallet;
 
 import com.google.common.base.Strings;

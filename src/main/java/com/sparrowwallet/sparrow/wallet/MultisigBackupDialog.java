@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.wallet;
 
 import com.sparrowwallet.drongo.wallet.Wallet;
@@ -34,7 +34,7 @@ public class MultisigBackupDialog extends Dialog<String> {
         dialogPane.setHeaderText("To restore this multisig wallet, you need at least " + wallet.getDefaultPolicy().getNumSignaturesRequired() + " seeds and ALL of the xpubs! " +
                 "For the xpubs, it is recommended to backup either this wallet file, or the wallet output descriptor.\n\n" +
                 "The wallet output descriptor contains all " + wallet.getKeystores().size() + " of the xpubs and is shown below. " +
-                "Alternatively, use the Export button below to export the Swamp Wallet file.");
+                "Alternatively, use the Export button below to export the eCash Nest file.");
         setDialogPane(dialogPane);
 
         dialogPane.getStyleClass().addAll("alert", "warning");

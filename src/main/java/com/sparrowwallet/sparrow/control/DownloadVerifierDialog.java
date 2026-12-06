@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.control;
 
 import com.sparrowwallet.drongo.OsType;
@@ -142,7 +142,7 @@ public class DownloadVerifierDialog extends Dialog<ButtonBar.ButtonData> {
         releaseLink.setOnAction(event -> {
             if(release.get() != null && release.get().exists()) {
                 if(release.get().getName().toLowerCase(Locale.ROOT).startsWith("sparrow")) {
-                    Optional<ButtonType> optType = AppServices.showAlertDialog("Exit Swamp Wallet?", "Swamp Wallet must be closed before installation. Exit?", Alert.AlertType.CONFIRMATION, ButtonType.NO, ButtonType.YES);
+                    Optional<ButtonType> optType = AppServices.showAlertDialog("Exit eCash Nest?", "eCash Nest must be closed before installation. Exit?", Alert.AlertType.CONFIRMATION, ButtonType.NO, ButtonType.YES);
                     if(optType.isPresent() && optType.get() == ButtonType.YES) {
                         javafx.application.Platform.exit();
                         AppServices.get().getApplication().getHostServices().showDocument("file://" + release.get().getAbsolutePath());

@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.control;
 
 import com.sparrowwallet.drongo.OsType;
@@ -45,9 +45,9 @@ public class TrayManager {
 
             BaseMultiResolutionImage mrImage = new BaseMultiResolutionImage(imgList.toArray(new Image[0]));
 
-            this.trayIcon = new TrayIcon(mrImage, "Swamp Wallet", popupMenu);
+            this.trayIcon = new TrayIcon(mrImage, "eCash Nest", popupMenu);
 
-            MenuItem miExit = new MenuItem("Quit Swamp Wallet");
+            MenuItem miExit = new MenuItem("Quit eCash Nest");
             miExit.addActionListener(e -> {
                 SwingUtilities.invokeLater(() -> { tray.remove(this.trayIcon); });
                 Platform.exit();

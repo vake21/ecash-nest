@@ -1,6 +1,7 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow;
 
+import com.sparrowwallet.sparrow.io.HomeMigration;
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.ParameterDescription;
 import com.beust.jcommander.ParameterException;
@@ -20,18 +21,29 @@ import java.io.File;
 import java.util.*;
 
 public class SparrowWallet {
-    public static final String APP_ID = "swampwallet";
-    public static final String APP_NAME = "Swamp Wallet";
-    public static final String APP_DIR = "SwampWallet";
+    public static final String APP_ID = "ecashnest";
+    public static final String APP_NAME = "eCash Nest";
+    public static final String APP_DIR = "eCashNest";
     public static final String APP_VERSION = "2.5.7";
     public static final String APP_VERSION_SUFFIX = "";
     public static final String APP_HOME_PROPERTY = ApplicationDir.getHomeProperty(APP_DIR);
-    public static final String NETWORK_ENV_PROPERTY = "SWAMPWALLET_NETWORK";
+    public static final String NETWORK_ENV_PROPERTY = "ECASHNEST_NETWORK";
     public static final String JPACKAGE_APP_PATH = "jpackage.app-path";
 
     private static Instance instance;
 
     public static void main(String[] argv) {
+        //Before anything is logged or written: bring over the data folder from before the app was renamed from Swamp Wallet
+        if(System.getProperty(APP_HOME_PROPERTY) == null) {
+            try {
+                if(HomeMigration.migrate(ApplicationDir.getDefaultDir(HomeMigration.OLD_APP_DIR), ApplicationDir.getDefaultDir(APP_DIR))) {
+                    System.err.println("Moved the Swamp Wallet data folder to " + ApplicationDir.getDefaultDir(APP_DIR));
+                }
+            } catch(Exception e) {
+                System.err.println("Could not move the Swamp Wallet data folder: " + e.getMessage());
+            }
+        }
+
         if(System.getProperty(JPACKAGE_APP_PATH) != null) {
             String libDir = System.getProperty("java.home") + File.separator + "lib";
             System.setProperty("jna.boot.library.path", libDir);
@@ -81,7 +93,7 @@ public class SparrowWallet {
 
         if(args.dir != null) {
             System.setProperty(APP_HOME_PROPERTY, args.dir);
-            getLogger().info("Using configured Swamp Wallet home folder of " + args.dir);
+            getLogger().info("Using configured eCash Nest home folder of " + args.dir);
         }
 
         if(args.network != null) {
@@ -139,7 +151,7 @@ public class SparrowWallet {
         } catch(UnsupportedOperationException e) {
             Drongo.removeRootLogAppender("STDOUT");
             getLogger().error("Unable to launch application", e);
-            System.out.println("No display detected. Use Swamp Wallet Server on a headless (no display) system.");
+            System.out.println("No display detected. Use eCash Nest Server on a headless (no display) system.");
 
             try {
                 if(instance != null) {

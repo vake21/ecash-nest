@@ -1,5 +1,5 @@
 <?xml version="1.0" ?>
-<!-- Modified from the original for Swamp Wallet, 2026. See NOTICE. -->
+<!-- Modified from the original for eCash Nest, 2026. See NOTICE. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
  <dict>
@@ -37,14 +37,14 @@
   <key>NSCameraUseContinuityCameraDeviceType</key>
   <true/>
   <key>NSCameraUsageDescription</key>
-  <string>Swamp Wallet requires access to the camera in order to scan QR codes</string>
+  <string>eCash Nest requires access to the camera in order to scan QR codes</string>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>Swamp Wallet requires access to the local network in order to connect to your configured server</string>
+  <string>eCash Nest requires access to the local network in order to connect to your configured server</string>
   <key>CFBundleURLTypes</key>
   <array>
       <dict>
           <key>CFBundleURLName</key>
-          <string>com.swampwallet.ecx</string>
+          <string>com.ecashnest.ecx</string>
           <key>CFBundleURLSchemes</key>
           <array>
             <string>ecx</string>

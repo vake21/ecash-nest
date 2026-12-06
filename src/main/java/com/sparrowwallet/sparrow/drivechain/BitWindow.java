@@ -101,7 +101,7 @@ public final class BitWindow {
      * Reads the main network's settings from a bitcoin.conf-style file. Settings in a [main] section win over those outside any section.
      *
      * @param folder BitWindow's folder, used when the file names no data folder
-     * @return empty if the file is set up for a test network, since Swamp Wallet runs on the main eCash network only
+     * @return empty if the file is set up for a test network, since eCash Nest runs on the main eCash network only
      */
     static Optional<NodeSettings> parseConf(String text, File folder) {
         Map<String, String> top = new HashMap<>();
@@ -169,7 +169,7 @@ public final class BitWindow {
     }
 
     private static Map<?, ?> rpc(HttpClient client, NodeSettings settings, String auth, String method) throws IOException, InterruptedException {
-        String body = new Gson().toJson(Map.of("jsonrpc", "1.0", "id", "swamp", "method", method, "params", List.of()));
+        String body = new Gson().toJson(Map.of("jsonrpc", "1.0", "id", "ecashnest", "method", method, "params", List.of()));
         HttpRequest request = HttpRequest.newBuilder(URI.create(settings.rpcUrl())).timeout(TIMEOUT).header("Authorization", auth)
                 .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());

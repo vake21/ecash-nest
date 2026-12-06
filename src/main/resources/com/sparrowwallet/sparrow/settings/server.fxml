@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Modified from the original for Swamp Wallet, 2026. See NOTICE. -->
+<!-- Modified from the original for eCash Nest, 2026. See NOTICE. -->
 
 <?import java.lang.*?>
 <?import java.util.*?>
@@ -72,7 +72,7 @@
             <Field fx:id="bitWindowField" text="BitWindow:" visible="false">
                 <Label fx:id="bitWindowStatus" wrapText="true" />
                 <Button fx:id="useBitWindow" text="Use BitWindow" minWidth="-Infinity" />
-                <HelpLabel helpText="Uses the eCash node and enforcer that BitWindow runs on this computer, so nothing about your wallets is sent to outside servers. BitWindow must be running whenever Swamp Wallet is." />
+                <HelpLabel helpText="Uses the eCash node and enforcer that BitWindow runs on this computer, so nothing about your wallets is sent to outside servers. BitWindow must be running whenever eCash Nest is." />
             </Field>
         </Fieldset>
     </Form>

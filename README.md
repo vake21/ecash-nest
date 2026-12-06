@@ -1,10 +1,10 @@
-# Swamp Wallet
+# eCash Nest
 
 A desktop wallet for eCash (ECX), forked from [Sparrow Wallet](https://github.com/sparrowwallet/sparrow) 2.5.7, with
 drivechain deposits.
 
 **Early software, not audited. Use it only with amounts you can afford to lose.** There are no release downloads yet.
-Swamp Wallet is not affiliated with or endorsed by Sparrow Wallet; please don't send its bugs to Sparrow.
+eCash Nest is not affiliated with or endorsed by Sparrow Wallet; please don't send its bugs to Sparrow.
 
 - ECX is the only chain. There is no replay protection or coin splitting: a spend of coins from before the fork could
   also be valid on the other chain.
@@ -13,13 +13,13 @@ Swamp Wallet is not affiliated with or endorsed by Sparrow Wallet; please don't 
 - Receive addresses can be reserved for a sidechain withdrawal.
 - Intended for use with ECX Signer by QR code; that has not been tested on a device yet.
 
-Sidechain data comes from a hosted enforcer (`enforcerUrl` in the config file). Wallet data is kept in `~/.swampwallet`.
+Sidechain data comes from a hosted enforcer (`enforcerUrl` in the config file). Wallet data is kept in `~/.ecashnest`.
 
 ## Building
 Requires Java 25. Developed on macOS; other platforms are untested.
 
-    git clone --recursive https://github.com/vake21/swamp-wallet.git
-    cd swamp-wallet
+    git clone --recursive https://github.com/vake21/ecash-nest.git
+    cd ecash-nest
     ./gradlew run
 
 `./gradlew test` runs the tests.

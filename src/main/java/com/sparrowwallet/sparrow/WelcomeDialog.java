@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow;
 
 import javafx.event.ActionEvent;
@@ -13,7 +13,7 @@ public class WelcomeDialog extends Dialog<Mode> {
     public WelcomeDialog() {
         final DialogPane dialogPane = getDialogPane();
         AppServices.setStageIcon(dialogPane.getScene().getWindow());
-        setTitle("Welcome to Swamp Wallet");
+        setTitle("Welcome to eCash Nest");
         AppServices.onEscapePressed(dialogPane.getScene(), this::close);
 
         try {

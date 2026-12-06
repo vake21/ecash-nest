@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Modified from the original for Swamp Wallet, 2026. See NOTICE. -->
+<!-- Modified from the original for eCash Nest, 2026. See NOTICE. -->
 
 <?import java.lang.*?>
 <?import java.util.*?>
@@ -12,16 +12,16 @@
     <VBox spacing="20">
         <HBox styleClass="title-area">
             <HBox alignment="CENTER_LEFT">
-                <Label fx:id="title" text="Swamp Wallet" styleClass="title-label" />
+                <Label fx:id="title" text="eCash Nest" styleClass="title-label" />
             </HBox>
             <Region HBox.hgrow="ALWAYS"/>
             <DialogImage fx:id="dialogImage" type="SPARROW" AnchorPane.rightAnchor="0"/>
         </HBox>
         <VBox spacing="10" styleClass="content-area">
-            <Label text="Swamp Wallet is an ECX wallet with the goal of providing greater transparency and usability on the path to full financial self-sovereignty. It attempts to provide all of the detail about your wallet setup, transactions and UTXOs so that you can transact with a full understanding of your money." wrapText="true" />
-            <Label text="Swamp Wallet can operate in both an online and offline mode. In the online mode it connects to an ECX node or Electrum server to display transaction history. In the offline mode it is useful as a transaction editor and as an airgapped multisig coordinator." wrapText="true" />
-            <Label text="While it's possible to connect to a public Electrum server, connecting Swamp Wallet to your ECX node ensures your privacy, while connecting Swamp Wallet to your private Electrum server ensures wallets load quicker, you have access to a full blockchain explorer, and your public keys are always encrypted on disk." wrapText="true" />
-            <Label text="Swamp Wallet is a fork of Sparrow Wallet by Craig Raw, used under the Apache License 2.0." wrapText="true" styleClass="content-text" />
+            <Label text="eCash Nest is an ECX wallet with the goal of providing greater transparency and usability on the path to full financial self-sovereignty. It attempts to provide all of the detail about your wallet setup, transactions and UTXOs so that you can transact with a full understanding of your money." wrapText="true" />
+            <Label text="eCash Nest can operate in both an online and offline mode. In the online mode it connects to an ECX node or Electrum server to display transaction history. In the offline mode it is useful as a transaction editor and as an airgapped multisig coordinator." wrapText="true" />
+            <Label text="While it's possible to connect to a public Electrum server, connecting eCash Nest to your ECX node ensures your privacy, while connecting eCash Nest to your private Electrum server ensures wallets load quicker, you have access to a full blockchain explorer, and your public keys are always encrypted on disk." wrapText="true" />
+            <Label text="eCash Nest is a fork of Sparrow Wallet by Craig Raw, used under the Apache License 2.0." wrapText="true" styleClass="content-text" />
         </VBox>
         <HBox styleClass="button-area" alignment="BOTTOM_RIGHT" VBox.vgrow="SOMETIMES">
             <Button text="Close" onAction="#close" />

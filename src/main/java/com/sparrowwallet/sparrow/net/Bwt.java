@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.net;
 
 import com.google.common.net.HostAndPort;
@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
 public class Bwt {
     private static final Logger log = LoggerFactory.getLogger(Bwt.class);
 
-    public static final String DEFAULT_CORE_WALLET = "swampwallet";
+    public static final String DEFAULT_CORE_WALLET = "ecashnest";
     public static final String ELECTRUM_PORT = "0";
     private static final int IMPORT_BATCH_SIZE = 350;
     private static boolean initialized;

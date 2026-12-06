@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Swamp Wallet logo: a bird's nest woven from twigs, holding eCash coins, in eCash gold.
+"""eCash Nest logo: a bird's nest woven from twigs, holding eCash coins, in eCash gold.
 
 Usage (needs Pillow):
-    python3 nest.py [out.png]      draw the logo (default swamp-wallet-1024.png)
+    python3 nest.py [out.png]      draw the logo (default ecash-nest-1024.png)
     python3 nest.py --install      also write every app icon made from it: the window, Welcome and wallet
                                    icons, the macOS .icns (needs iconutil, so run it on a Mac), the
                                    Windows .ico, the Linux icon and the single-colour menu-bar icons
@@ -206,8 +206,8 @@ def install():
     deploy = os.path.dirname(here)
     images = os.path.join(deploy, "..", "resources", "image")
     logo = draw()
-    logo.save(os.path.join(here, "swamp-wallet-1024.png"))
-    logo.resize((512, 512), Image.LANCZOS).save(os.path.join(here, "swamp-wallet.png"))          # the Dock icon when run from source
+    logo.save(os.path.join(here, "ecash-nest-1024.png"))
+    logo.resize((512, 512), Image.LANCZOS).save(os.path.join(here, "ecash-nest.png"))          # the Dock icon when run from source
 
     padded(logo, 256, 7).save(os.path.join(images, "sparrow-icon.png"))                          # window icon
     padded(logo, 512, 14).save(os.path.join(images, "sparrow-icon@2x.png"))                      # Welcome screen
@@ -234,4 +234,4 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--install"]:
         install()
     else:
-        draw().save(sys.argv[1] if len(sys.argv) > 1 else "swamp-wallet-1024.png")
+        draw().save(sys.argv[1] if len(sys.argv) > 1 else "ecash-nest-1024.png")

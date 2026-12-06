@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.settings;
 
 import com.github.arteam.simplejsonrpc.client.exception.JsonRpcException;
@@ -1245,7 +1245,7 @@ public class ServerSettingsController extends SettingsDetailController {
 
         boolean inUse = isUsingBitWindow(config, settings);
         bitWindowStatus.setText((inUse ? "In use, " : "Found, ") + getBitWindowState(bitWindow));
-        bitWindowStatus.setTooltip(new Tooltip((inUse ? "Swamp Wallet is using" : "Found") + " BitWindow on this computer. Its eCash node is at block " +
+        bitWindowStatus.setTooltip(new Tooltip((inUse ? "eCash Nest is using" : "Found") + " BitWindow on this computer. Its eCash node is at block " +
                 String.format("%,d", bitWindow.nodeHeight()) + (bitWindow.isEnforcerRunning() ? " and its enforcer at block " + String.format("%,d", bitWindow.enforcerHeight()) :
                 ", but its enforcer is not running, so deposits and withdrawal bundles cannot be checked") + "." +
                 (inUse && getMasterController().isInitialSetup() ? " Selected for you. Choose Public Server to use a public server instead." : "")));

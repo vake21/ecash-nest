@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.wallet;
 
 import com.google.common.eventbus.Subscribe;
@@ -490,7 +490,7 @@ public class SettingsController extends WalletFormController implements Initiali
         Optional<String> text = dialog.showAndWait();
         if(text.isPresent() && !text.get().isEmpty() && !text.get().equals(outputDescriptorString)) {
             if(LEGACY_MULTI_PATTERN.matcher(text.get()).find()) {
-                AppServices.showWarningDialog("Legacy multisig wallet detected", "Swamp Wallet supports BIP67 compatible multisig wallets only.\n\nThe public keys will be lexicographically sorted, and the output descriptor represented with sortedmulti.");
+                AppServices.showWarningDialog("Legacy multisig wallet detected", "eCash Nest supports BIP67 compatible multisig wallets only.\n\nThe public keys will be lexicographically sorted, and the output descriptor represented with sortedmulti.");
             }
 
             Matcher matcher = XPUB_PATTERN.matcher(text.get());
@@ -505,7 +505,7 @@ public class SettingsController extends WalletFormController implements Initiali
                 String extKey = matcher.group(2);
 
                 if(keyDerivationPath != null && ExtendedKey.Header.getHeaders(Network.get()).stream().anyMatch(header -> header.isPrivateKey() && extKey.startsWith(header.name()))) {
-                    AppServices.showWarningDialog("Private extended key detected", "Swamp Wallet will convert the provided private key to a public key for use in a watch only wallet.\n\nTo import a private key, use the Master Private Key option when creating a Software Wallet.");
+                    AppServices.showWarningDialog("Private extended key detected", "eCash Nest will convert the provided private key to a public key for use in a watch only wallet.\n\nTo import a private key, use the Master Private Key option when creating a Software Wallet.");
                 }
             }
 
@@ -524,7 +524,7 @@ public class SettingsController extends WalletFormController implements Initiali
     private void replaceWalletFromDescriptor(OutputDescriptor outputDescriptor) {
         if(!outputDescriptor.hasStandardChildDerivations()) {
             AppServices.showWarningDialog("Non standard child derivation detected",
-                    "Swamp Wallet does not support non-BIP32 wallets without standard receive and change chains.\n\nThe provided descriptor will be amended if necessary.");
+                    "eCash Nest does not support non-BIP32 wallets without standard receive and change chains.\n\nThe provided descriptor will be amended if necessary.");
         }
 
         rederiveAndReplaceWallet(outputDescriptor.toWallet());

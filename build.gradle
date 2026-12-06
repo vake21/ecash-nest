@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 plugins {
     id 'application'
     id 'org.openjfx.javafxplugin' version '0.1.0'
@@ -131,7 +131,7 @@ test {
         excludeTags 'checkpoint'
     }
     jvmArgs = ["--enable-native-access=ALL-UNNAMED"]
-    systemProperty 'swampwallet.home', layout.buildDirectory.dir('test-home').get().asFile.absolutePath
+    systemProperty 'ecashnest.home', layout.buildDirectory.dir('test-home').get().asFile.absolutePath
 }
 
 tasks.register('verifyCheckpoint', Test) {
@@ -179,7 +179,7 @@ application {
                                  "--add-reads=kotlin.stdlib=kotlinx.coroutines.core"]
 
     if(os.macOsX) {
-        applicationDefaultJvmArgs += ["-Dprism.lcdtext=false", "-Dprism.maxTextureSize=8192", "-Xdock:name=Swamp Wallet"]
+        applicationDefaultJvmArgs += ["-Dprism.lcdtext=false", "-Dprism.maxTextureSize=8192", "-Xdock:name=eCash Nest"]
     }
     if(headless) {
         applicationDefaultJvmArgs += ["-Dglass.platform=Headless"]
@@ -188,7 +188,7 @@ application {
 
 run {
     if(os.macOsX) {
-        jvmArgs += ["-Xdock:icon=${projectDir}/src/main/deploy/artwork/swamp-wallet.png"]
+        jvmArgs += ["-Xdock:icon=${projectDir}/src/main/deploy/artwork/ecash-nest.png"]
     }
     //Add jdk.unsupported for IDE agents requiring sun.misc
     jvmArgs += ["--add-modules=jdk.unsupported"]

@@ -1,12 +1,12 @@
-# Swamp Wallet: a full-feature ECX desktop wallet (Sparrow fork) with drivechain deposits
+# eCash Nest: a full-feature ECX desktop wallet (Sparrow fork) with drivechain deposits
 
 ## Context
 The user wants a full ECX desktop wallet that also builds drivechain deposits and works with ECX Signer by QR.
 Fork Sparrow (and its `drongo` library), both Apache-2.0. Upstream source read: 2.5.8 (latest release 2.5.7).
 
 ## User decisions
-- Name **Swamp Wallet** (known minor clashes: dead SWP portfolio tracker, an Ergo wallet repo). Trademarks not searched.
-- All files in **`~/Desktop/Swamp Wallet/`**.
+- Name **eCash Nest** (known minor clashes: dead SWP portfolio tracker, an Ergo wallet repo). Trademarks not searched.
+- All files in **`~/Desktop/eCash Nest/`**.
 - **No coin splitting, no replay protection**: no locktime marker, warnings or checks. Consequence accepted: a spend of
   pre-fork coins could also be valid on the other chain. Do not re-raise.
 - **ECX is the only chain.** No Bitcoin network, servers, names, units, links or price sources in the app.
@@ -15,8 +15,8 @@ Fork Sparrow (and its `drongo` library), both Apache-2.0. Upstream source read: 
 - Nothing pushed or published until asked. Local commits at milestones. macOS first.
 
 ## Layout
-`~/Desktop/Swamp Wallet/swamp-wallet/` (Sparrow, branch `ecx` off the latest release tag) with `drongo` and `lark`
-submodules; local `ecx` branch in drongo (and lark if needed); `upstream` remotes kept; plan in `SWAMP-WALLET-PLAN.md`.
+`~/Desktop/eCash Nest/ecash-nest/` (Sparrow, branch `ecx` off the latest release tag) with `drongo` and `lark`
+submodules; local `ecx` branch in drongo (and lark if needed); `upstream` remotes kept; plan in `ECASH-NEST-PLAN.md`.
 Keep ECX code in few new files so upstream merges stay easy.
 
 ## Findings that shape the work
@@ -38,7 +38,7 @@ Create the folder, install Temurin 25, clone with submodules, run `./gradlew tes
 
 ### 2. ECX base layer (DONE 2026-12-03)
 Result: all 23,086 real headers 963,648-986,733 validate; live app synced the same headers from fulcrum.ecash.ninja with
-that as its only remote connection; `~/.sparrow` untouched, data folder `~/.swampwallet`. All tests pass except 4 disabled
+that as its only remote connection; `~/.sparrow` untouched, data folder `~/.ecashnest`. All tests pass except 4 disabled
 (live lookups of payment names). Not yet looked at: the screens themselves.
 Left for step 5: launcher/package names (Linux/Windows files, bundle ID, icons, SPARROW dialog image, welcome text), dead
 code for PayNym/update check/payjoin (switched off or hidden, not deleted), default ECX node data folder in server settings,
@@ -51,7 +51,7 @@ previous interval's last header time (see HeaderChainState).
 - Servers `fulcrum.ecash.ninja:50002` and `fulcrum.ecash.com:50002`; explorer `explorer.ecash.ninja`; fee rates from
   the server. Remove other fee, price and broadcast sources, payjoin and Sparrow's update check.
 - Locktime/sequence behaviour left as Sparrow has it.
-- Own data folder (`~/.swampwallet`), bundle ID, `ecx:` URI scheme; ECX units and wording throughout the UI.
+- Own data folder (`~/.ecashnest`), bundle ID, `ecx:` URI scheme; ECX units and wording throughout the UI.
 
 ### 3. Drivechain deposits
 - `EnforcerClient`: GetSidechains, GetCtip; configurable URL. Cross-check the treasury's parent transaction from the

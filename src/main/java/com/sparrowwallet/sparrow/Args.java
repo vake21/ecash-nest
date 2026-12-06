@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow;
 
 import com.beust.jcommander.Parameter;
@@ -11,7 +11,7 @@ import java.util.List;
 
 @Parameters(separators = "=")
 public class Args {
-    @Parameter(names = { "--dir", "-d" }, description = "Path to Swamp Wallet home folder")
+    @Parameter(names = { "--dir", "-d" }, description = "Path to eCash Nest home folder")
     public String dir;
 
     @Parameter(names = { "--network", "-n" }, description = "Network to use")

@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow;
 
 import com.beust.jcommander.JCommander;
@@ -550,7 +550,7 @@ public class AppController implements Initializable {
     }
 
     public void showLogFile(ActionEvent event) throws IOException {
-        File logFile = new File(Storage.getStateHome(), "swampwallet.log");
+        File logFile = new File(Storage.getStateHome(), "ecashnest.log");
         if(logFile.exists()) {
             AppServices.get().getApplication().getHostServices().showDocument(logFile.toPath().toUri().toString());
         } else {
@@ -565,7 +565,7 @@ public class AppController implements Initializable {
     public void submitBugReport(ActionEvent event) {
         ButtonType supportType = new ButtonType("Get Support", ButtonBar.ButtonData.LEFT);
         ButtonType bugType = new ButtonType("Submit Bug Report", ButtonBar.ButtonData.YES);
-        Optional<ButtonType> optResponse = showWarningDialog("Submit Bug Report", "Please note that this facility is for bug reports and feature requests only. There is a community of Swamp Wallet users who can assist with support requests.", supportType, bugType);
+        Optional<ButtonType> optResponse = showWarningDialog("Submit Bug Report", "Please note that this facility is for bug reports and feature requests only. There is a community of eCash Nest users who can assist with support requests.", supportType, bugType);
 
         if(optResponse.isPresent()) {
             if(optResponse.get() == bugType) {
@@ -1080,7 +1080,7 @@ public class AppController implements Initializable {
 
         Stage window = new Stage();
         DirectoryChooser directoryChooser = new DirectoryChooser();
-        directoryChooser.setTitle("Choose Swamp Wallet Home Folder");
+        directoryChooser.setTitle("Choose eCash Nest Home Folder");
         directoryChooser.setInitialDirectory(initialDir == null || !initialDir.exists() ? Storage.getDefaultHome() : initialDir);
         File newHome = directoryChooser.showDialog(window);
 
@@ -1205,7 +1205,7 @@ public class AppController implements Initializable {
             }
             if(!sameDir) {
                 ConfirmationAlert alert = new ConfirmationAlert("Change wallets directory?",
-                    "Do you want to configure Swamp Wallet to use " + selectedDir + " as the default wallets directory?", ButtonType.NO, ButtonType.YES);
+                    "Do you want to configure eCash Nest to use " + selectedDir + " as the default wallets directory?", ButtonType.NO, ButtonType.YES);
                 Optional<ButtonType> optType = alert.showAndWait();
                 if(optType.isPresent() && optType.get() == ButtonType.YES) {
                     Config.get().setWalletsDir(selectedDir);
@@ -2326,7 +2326,7 @@ public class AppController implements Initializable {
         String outputDesc = unknownScriptOutputs.size() == 1 ? "an output" : unknownScriptOutputs.size() + " outputs";
         Optional<ButtonType> result = AppServices.showWarningDialog("Unknown Script Type",
                 "This transaction contains " + outputDesc + " of a non-standard or unrecognised script type, totalling " + amount + ".\n\n" +
-                        "Swamp Wallet cannot resolve these outputs to addresses, so they will not appear in the transaction diagram. " +
+                        "eCash Nest cannot resolve these outputs to addresses, so they will not appear in the transaction diagram. " +
                         "Review the individual output(s) in the transaction tree carefully before signing or broadcasting.\n\n" +
                         "Open the transaction?", ButtonType.YES, ButtonType.NO);
         return result.isPresent() && result.get() == ButtonType.YES;
@@ -2830,7 +2830,7 @@ public class AppController implements Initializable {
             String tabName = event.getTabName();
             if(tabs.getScene() != null) {
                 Stage tabStage = (Stage)tabs.getScene().getWindow();
-                tabStage.setTitle("Swamp Wallet - " + tabName);
+                tabStage.setTitle("eCash Nest - " + tabName);
             }
 
             if(event instanceof TransactionTabSelectedEvent) {
@@ -2980,7 +2980,7 @@ public class AppController implements Initializable {
                 }
 
                 Notifications notificationBuilder = Notifications.create()
-                        .title("Swamp Wallet - " + walletName)
+                        .title("eCash Nest - " + walletName)
                         .text(text)
                         .graphic(new DialogImage(DialogImage.Type.SPARROW))
                         .hideAfter(Duration.seconds(15))
@@ -3022,7 +3022,7 @@ public class AppController implements Initializable {
 
     @Subscribe
     public void versionUpdated(VersionUpdatedEvent event) {
-        Hyperlink versionUpdateLabel = new Hyperlink("Swamp Wallet " + event.getVersion() + " available");
+        Hyperlink versionUpdateLabel = new Hyperlink("eCash Nest " + event.getVersion() + " available");
         versionUpdateLabel.getStyleClass().add("version-hyperlink");
         versionUpdateLabel.setOnAction(event1 -> {
             AppServices.get().getApplication().getHostServices().showDocument("https://www.sparrowwallet.com/download");

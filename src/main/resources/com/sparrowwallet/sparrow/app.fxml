@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Modified from the original for Swamp Wallet, 2026. See NOTICE. -->
+<!-- Modified from the original for eCash Nest, 2026. See NOTICE. -->
 
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
@@ -180,7 +180,7 @@
                 <Menu fx:id="helpMenu" mnemonicParsing="false" text="Help">
                     <MenuItem mnemonicParsing="false" text="Show Introduction" onAction="#showIntroduction"/>
                     <MenuItem mnemonicParsing="false" text="Show Log File" onAction="#showLogFile"/>
-                    <MenuItem styleClass="osxHide" mnemonicParsing="false" text="About Swamp Wallet" onAction="#showAbout"/>
+                    <MenuItem styleClass="osxHide" mnemonicParsing="false" text="About eCash Nest" onAction="#showAbout"/>
                 </Menu>
             </menus>
         </MenuBar>

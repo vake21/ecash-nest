@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.io;
 
 import com.google.common.io.ByteStreams;
@@ -157,7 +157,7 @@ public class ColdcardMultisigTest extends IoTest {
         byte[] exportedBytes = baos.toByteArray();
         String original = new String(walletBytes);
         String exported = new String(exportedBytes);
-        Assertions.assertEquals(original.replaceAll("created on [0-9A-F]+", ""), exported.replace("created by Swamp Wallet", ""));
+        Assertions.assertEquals(original.replaceAll("created on [0-9A-F]+", ""), exported.replace("created by eCash Nest", ""));
     }
 
     @Test
@@ -170,7 +170,7 @@ public class ColdcardMultisigTest extends IoTest {
         byte[] exportedBytes = baos.toByteArray();
         String original = new String(walletBytes);
         String exported = new String(exportedBytes);
-        Assertions.assertEquals(original.replaceAll("Exported from Electrum", ""), exported.replace("Coldcard Multisig setup file (created by Swamp Wallet)\n#", ""));
+        Assertions.assertEquals(original.replaceAll("Exported from Electrum", ""), exported.replace("Coldcard Multisig setup file (created by eCash Nest)\n#", ""));
     }
 
     @AfterEach

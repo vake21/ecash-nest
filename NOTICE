@@ -1,12 +1,12 @@
-Swamp Wallet
-Copyright 2026 the Swamp Wallet contributors
+eCash Nest
+Copyright 2026 the eCash Nest contributors
 
-Swamp Wallet is a modified version of Sparrow Wallet (https://github.com/sparrowwallet/sparrow) by Craig Raw and
+eCash Nest is a modified version of Sparrow Wallet (https://github.com/sparrowwallet/sparrow) by Craig Raw and
 contributors, licensed under the Apache License, Version 2.0 (see LICENSE). It includes drongo (modified) and lark
 (unmodified), also Apache-2.0. The changes adapt it to the eCash (ECX) chain and add drivechain deposits. Text files
 changed from the original say so at the top; replaced images and icons are listed in the git history.
 
-Swamp Wallet is not affiliated with or endorsed by Sparrow Wallet. Sparrow's name is used only to say where the
+eCash Nest is not affiliated with or endorsed by Sparrow Wallet. Sparrow's name is used only to say where the
 software comes from; "Sparrow" also remains in some file, package and class names so that upstream changes can be merged.
 
 THIRD-PARTY MATERIAL IN THIS REPOSITORY

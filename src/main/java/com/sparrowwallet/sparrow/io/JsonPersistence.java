@@ -1,4 +1,4 @@
-// Modified from the original for Swamp Wallet, 2026. See NOTICE.
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.io;
 
 import com.google.gson.*;
@@ -263,17 +263,17 @@ public class JsonPersistence implements Persistence {
             byte[] header = new byte[BINARY_HEADER_LENGTH];
             int read = inputStream.read(header);
             if(read != BINARY_HEADER_LENGTH) {
-                throw new StorageException("Not a Swamp Wallet file - invalid header");
+                throw new StorageException("Not an eCash Nest file - invalid header");
             }
             try {
                 byte[] decodedHeader = Base64.getDecoder().decode(header);
                 byte[] magic = Arrays.copyOfRange(decodedHeader, 0, HEADER_MAGIC_1.length());
                 if(!HEADER_MAGIC_1.equals(new String(magic, StandardCharsets.UTF_8))) {
-                    throw new StorageException("Not a Swamp Wallet file - invalid magic");
+                    throw new StorageException("Not an eCash Nest file - invalid magic");
                 }
                 salt = Arrays.copyOfRange(decodedHeader, HEADER_MAGIC_1.length(), decodedHeader.length);
             } catch(IllegalArgumentException e) {
-                throw new StorageException("Not a Swamp Wallet file - invalid header");
+                throw new StorageException("Not an eCash Nest file - invalid header");
             }
         } else {
             SecureRandom secureRandom = new SecureRandom();
