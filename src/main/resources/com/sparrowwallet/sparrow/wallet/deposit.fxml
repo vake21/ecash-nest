@@ -54,9 +54,7 @@
         <VBox styleClass="sidechain-panel" spacing="10" prefWidth="250" minWidth="220">
             <BorderPane.margin><Insets left="25" /></BorderPane.margin>
             <Form>
-                <Fieldset text="Sidechains" styleClass="header">
-                    <Label wrapText="true" text="Active on ECX. Get a deposit address from the sidechain's own wallet." />
-                </Fieldset>
+                <Fieldset text="Sidechains" styleClass="header" />
             </Form>
             <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" styleClass="sidechain-scroll">
                 <VBox fx:id="sidechainRows" spacing="12" />
