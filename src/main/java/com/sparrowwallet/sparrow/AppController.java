@@ -39,6 +39,7 @@ import com.sparrowwallet.sparrow.wallet.WalletForm;
 import de.jangassen.MenuToolkit;
 import javafx.animation.*;
 import javafx.application.Platform;
+import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -231,6 +232,11 @@ public class AppController implements Initializable {
     private TabPane tabs;
 
     @FXML
+    private HBox brandBar;
+
+    private static final double BRAND_BAR_GAP = 24;
+
+    @FXML
     private StatusBar statusBar;
 
     @FXML
@@ -305,6 +311,55 @@ public class AppController implements Initializable {
         EventManager.get().register(this);
     }
 
+    /**
+     * Keeps the app's name and logo centred in the tab bar, moving it right when the wallet tabs reach the centre, and
+     * hiding it when there is no room left beside them
+     */
+    private void initializeBrandBar() {
+        if(brandBar == null) {
+            return;
+        }
+
+        InvalidationListener update = observable -> Platform.runLater(this::updateBrandBarVisibility);
+        rootStack.widthProperty().addListener(update);
+        tabs.getTabs().addListener(update);
+        tabs.getSelectionModel().selectedItemProperty().addListener(update);
+        tabs.skinProperty().addListener((observable, oldSkin, newSkin) -> {
+            Node headers = getTabHeadersRegion();
+            if(headers != null) {
+                headers.layoutBoundsProperty().addListener(update);
+            }
+            Platform.runLater(this::updateBrandBarVisibility);
+        });
+        Node headers = getTabHeadersRegion();
+        if(headers != null) {
+            headers.layoutBoundsProperty().addListener(update);
+        }
+    }
+
+    private Node getTabHeadersRegion() {
+        for(Node child : tabs.getChildrenUnmodifiable()) {
+            if(child.getStyleClass().contains("tab-header-area")) {
+                return child.lookup(".headers-region");
+            }
+        }
+        return null;
+    }
+
+    void updateBrandBarVisibility() {
+        Node headers = getTabHeadersRegion();
+        if(brandBar == null || headers == null || brandBar.getScene() == null) {
+            return;
+        }
+
+        double tabsRight = tabs.getTabs().isEmpty() ? 0 : headers.localToScene(headers.getLayoutBounds()).getMaxX();
+        double width = brandBar.getWidth();
+        double centredLeft = (rootStack.getWidth() - width) / 2;
+        double left = Math.max(centredLeft, tabsRight + BRAND_BAR_GAP);
+        brandBar.setTranslateX(left - centredLeft);
+        brandBar.setVisible(left + width + BRAND_BAR_GAP <= rootStack.getWidth());
+    }
+
     void initializeView() {
         Platform.runLater(this::setPlatformApplicationMenu);
 
@@ -364,6 +419,7 @@ public class AppController implements Initializable {
         //tabs.setTabDragPolicy(TabPane.TabDragPolicy.REORDER);
         tabs.getTabs().addListener(tabsChangeListener);
         noTabsPane.visibleProperty().bind(Bindings.isEmpty(tabs.getTabs()));
+        initializeBrandBar();
 
         tabs.getScene().getWindow().setOnCloseRequest(event -> {
             EventManager.get().unregister(this);

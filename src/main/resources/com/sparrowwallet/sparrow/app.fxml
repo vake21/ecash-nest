@@ -198,6 +198,11 @@
                 </HBox>
             </StackPane>
             <TabPane fx:id="tabs" />
+            <!-- The app's name and logo, centred in the bar beside the wallet tabs; hidden when the tabs reach it -->
+            <HBox fx:id="brandBar" styleClass="brand-bar" alignment="CENTER" spacing="12" mouseTransparent="true" StackPane.alignment="TOP_CENTER" maxWidth="-Infinity" maxHeight="-Infinity">
+                <ImageView fitWidth="46" fitHeight="46" preserveRatio="true" smooth="true"><Image url="@/image/sparrow-icon@2x.png" /></ImageView>
+                <Label styleClass="brand-title" text="eCash Nest" />
+            </HBox>
         </DecorationPane>
 
         <StatusBar fx:id="statusBar" text="" minHeight="36" focusTraversable="false">
