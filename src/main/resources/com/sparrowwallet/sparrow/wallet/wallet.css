@@ -218,3 +218,39 @@
 .sidechain-row .hyperlink {
     -fx-padding: 0;
 }
+
+/* Review Deposit, laid out like ECX Signer's "Deposit to" screen */
+.deposit-review > .content {
+    -fx-padding: 24 28 10 28;
+}
+
+.deposit-review-title {
+    -fx-font-size: 1.6em;
+}
+
+.deposit-review-amount {
+    -fx-font-size: 2.2em;
+}
+
+.deposit-review-address {
+    -fx-font-family: 'Fragment Mono Regular';
+    -fx-font-size: 1.3em;
+}
+
+/* The start and end of the address, in ECX Signer's eCash gold, to compare with the sidechain's wallet */
+.deposit-review-address-end {
+    -fx-fill: #e8a84a;
+}
+
+.deposit-review-address-middle {
+    -fx-fill: #8a8a8a;
+}
+
+.label.deposit-review-label {
+    -fx-font-weight: bold;
+}
+
+.label.deposit-review-note {
+    -fx-font-size: 0.95em;
+    -fx-text-fill: #8a8a8a;
+}

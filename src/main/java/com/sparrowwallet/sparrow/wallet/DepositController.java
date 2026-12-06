@@ -262,7 +262,7 @@ public class DepositController extends WalletFormController implements Initializ
             text.getChildren().add(link);
         });
 
-        HBox row = new HBox(10, createSidechainLogo(info.map(SidechainInfo::getLogoResource).orElse(null), name), text);
+        HBox row = new HBox(10, createSidechainLogo(info.map(SidechainInfo::getLogoResource).orElse(null), name, 36), text);
         row.setAlignment(Pos.CENTER_LEFT);
         row.getStyleClass().add("sidechain-row");
         return row;
@@ -278,8 +278,7 @@ public class DepositController extends WalletFormController implements Initializ
         };
     }
 
-    private static Node createSidechainLogo(String resource, String name) {
-        final double size = 36;
+    static Node createSidechainLogo(String resource, String name, double size) {
         if(resource != null) {
             InputStream stream = DepositController.class.getResourceAsStream(resource);
             if(stream != null) {
@@ -668,16 +667,13 @@ public class DepositController extends WalletFormController implements Initializ
 
     private boolean confirm(DepositAddress depositAddress, DepositService.SidechainState state, WalletTransaction walletTransaction) {
         long deposited = walletTransaction.getPayments().getFirst().getAmount();
-        String text = "Deposit " + format.formatBtcValue(deposited) + " ECX to " + state.sidechain() + "\n\n" +
-                "Sidechain address: " + depositAddress.address() + "\n" +
-                "Fee: " + format.formatSatsValue(walletTransaction.getFee()) + " sats\n" +
-                (state.treasury().isEmpty() ? "\nThis would be the first deposit to this sidechain.\n" : "") +
-                "\nIn the transaction, the treasury output also includes the " + format.formatBtcValue(state.treasury().map(Treasury::getValue).orElse(0L)) +
-                " ECX already in the sidechain. That is not coming from your wallet.\n\nMoving ECX back from a sidechain is started from the sidechain's own wallet, needs approval by miners, and can take a long time.";
-        ButtonType back = new ButtonType("Back", ButtonBar.ButtonData.CANCEL_CLOSE);
-        ButtonType proceed = new ButtonType("Create Transaction", ButtonBar.ButtonData.OK_DONE);
-        Optional<ButtonType> choice = AppServices.showAlertDialog("Review Deposit", text, Alert.AlertType.CONFIRMATION, back, proceed);
-        return choice.isPresent() && choice.get() == proceed;
+        DepositReviewDialog dialog = new DepositReviewDialog(state.sidechain(), depositAddress.address(), format.formatBtcValue(deposited),
+                format.formatSatsValue(walletTransaction.getFee()), state.treasury().map(treasury -> format.formatBtcValue(treasury.getValue())).orElse(null));
+        dialog.initOwner(createButton.getScene().getWindow());
+        AppServices.setStageIcon(dialog.getDialogPane().getScene().getWindow());
+        AppServices.moveToActiveWindowScreen(dialog);
+        Optional<ButtonType> choice = dialog.showAndWait();
+        return choice.isPresent() && choice.get() == DepositReviewDialog.CREATE;
     }
 
     @Subscribe
