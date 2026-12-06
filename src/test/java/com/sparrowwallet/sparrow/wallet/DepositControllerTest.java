@@ -47,4 +47,25 @@ public class DepositControllerTest {
         Assertions.assertEquals(2_000_000L, max + deposit.getFee());
         Assertions.assertTrue(deposit.getChangeMap().isEmpty());
     }
+
+    @Test
+    public void suggestedFeeRate() {
+        //Never below the floor, even when the next block is cheap or there are no estimates
+        Assertions.assertEquals(5.0, DepositController.getSuggestedFeeRate(Map.of(1, 1.0, 4, 1.0), 1.0, 1.0));
+        Assertions.assertEquals(5.0, DepositController.getSuggestedFeeRate(null, 1.0, 1.0));
+        //The next block's rate when it is higher, not the slower default target's
+        Assertions.assertEquals(12.5, DepositController.getSuggestedFeeRate(Map.of(1, 12.5, 4, 3.0), 1.0, 1.0));
+        //The fallback when there is no estimate for the next block
+        Assertions.assertEquals(8.0, DepositController.getSuggestedFeeRate(Map.of(4, 3.0), 8.0, 1.0));
+        //And never below what nodes will relay
+        Assertions.assertEquals(6.0, DepositController.getSuggestedFeeRate(Map.of(1, 2.0), 1.0, 6.0));
+    }
+
+    @Test
+    public void typicalFee() {
+        //203 vB, the size of a real deposit with one wallet input
+        Assertions.assertEquals(203, DepositController.getTypicalFee(1.0));
+        Assertions.assertEquals(1015, DepositController.getTypicalFee(5.0));
+        Assertions.assertEquals(305, DepositController.getTypicalFee(1.5));
+    }
 }

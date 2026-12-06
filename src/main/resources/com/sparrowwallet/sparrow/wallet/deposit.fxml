@@ -32,6 +32,7 @@
                     <Field text="Fee rate:">
                         <TextField fx:id="feeRate" maxWidth="80" />
                         <Label text="sats/vB" />
+                        <Label fx:id="feeTotal" />
                         <Region HBox.hgrow="ALWAYS" />
                     </Field>
                 </Fieldset>

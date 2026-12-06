@@ -50,6 +50,10 @@ public class DepositController extends WalletFormController implements Initializ
     private static final double OP_RETURN_OVERHEAD_VBYTES = 11;
 
     private static final long MIN_DEPOSIT = 1000L;
+    //A deposit cannot practically be fee-bumped, and becomes invalid if another deposit to the same sidechain is mined first, so it should not wait
+    static final double DEPOSIT_FEE_FLOOR = 5.0;
+    //The size of a typical deposit: one wallet input, the treasury input, the treasury output, the sidechain address and change
+    static final int TYPICAL_DEPOSIT_VBYTES = 203;
 
     @FXML
     private TextField address;
@@ -71,6 +75,9 @@ public class DepositController extends WalletFormController implements Initializ
 
     @FXML
     private TextField feeRate;
+
+    @FXML
+    private Label feeTotal;
 
     @FXML
     private Label status;
@@ -201,8 +208,27 @@ public class DepositController extends WalletFormController implements Initializ
     }
 
     private String getInitialFeeRate() {
-        double rate = Math.max(AppServices.getDefaultFeeRate(), AppServices.getMinimumRelayFeeRate());
+        double rate = getSuggestedFeeRate();
         return BigDecimal.valueOf(rate).setScale(2, RoundingMode.CEILING).stripTrailingZeros().toPlainString();
+    }
+
+    private static double getSuggestedFeeRate() {
+        return getSuggestedFeeRate(AppServices.getTargetBlockFeeRates(), AppServices.getFallbackFeeRate(), AppServices.getMinimumRelayFeeRate());
+    }
+
+    /**
+     * @return the fee rate for being mined in the next block, but never below {@link #DEPOSIT_FEE_FLOOR} or the minimum relay fee rate
+     */
+    static double getSuggestedFeeRate(Map<Integer, Double> targetBlockFeeRates, double fallbackFeeRate, double minimumRelayFeeRate) {
+        Double nextBlock = targetBlockFeeRates == null ? null : targetBlockFeeRates.get(1);
+        return Math.max(Math.max(nextBlock == null ? fallbackFeeRate : nextBlock, DEPOSIT_FEE_FLOOR), minimumRelayFeeRate);
+    }
+
+    /**
+     * @return about what a typical deposit pays at this fee rate, in sats
+     */
+    static long getTypicalFee(double rate) {
+        return (long)Math.ceil(rate * TYPICAL_DEPOSIT_VBYTES);
     }
 
     private void updateUnit(UnitFormat unitFormat, BitcoinUnit bitcoinUnit) {
@@ -286,6 +312,8 @@ public class DepositController extends WalletFormController implements Initializ
     }
 
     private void update() {
+        Double typicalRate = getFeeRate();
+        feeTotal.setText(typicalRate == null ? "" : "about " + format.formatSatsValue(getTypicalFee(typicalRate)) + " sats in total");
         String maxMessage = updateMax();
         String message = maxMessage == null ? "" : maxMessage;
         sidechain.setText("");
@@ -304,6 +332,11 @@ public class DepositController extends WalletFormController implements Initializ
                     message = "The fee rate must be at least " + AppServices.getMinimumRelayFeeRate() + " sats/vB.";
                 } else if(maxMessage == null) {
                     valid = true;
+                    double suggested = getSuggestedFeeRate();
+                    if(rate < suggested) {
+                        message = "Low fee: this deposit may wait. If another deposit to this sidechain is mined first, this one becomes invalid and must be made again. " +
+                                "The suggested fee rate is " + BigDecimal.valueOf(suggested).setScale(2, RoundingMode.CEILING).stripTrailingZeros().toPlainString() + " sats/vB.";
+                    }
                 }
             } catch(IllegalArgumentException e) {
                 message = e.getMessage();
