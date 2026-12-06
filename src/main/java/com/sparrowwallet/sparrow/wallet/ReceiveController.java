@@ -248,7 +248,7 @@ public class ReceiveController extends WalletFormController implements Initializ
         }
 
         Set<BlockTransactionHashIndex> currentOutputs = currentEntry.getNode().getTransactionOutputs();
-        reserveAddress.setText(isReserved() ? "Cancel Reservation" : "Reserve for Withdrawal");
+        reserveAddress.setText(isReserved() ? "Cancel Reservation" : "Reserve Address for Sidechain Withdrawal");
         reserveAddress.setDisable(!currentOutputs.isEmpty());
         if(currentOutputs.isEmpty() && isReserved()) {
             lastUsed.setText("Reserved for a sidechain withdrawal, do not use it for anything else");

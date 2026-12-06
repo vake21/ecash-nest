@@ -124,7 +124,7 @@
                     </graphic>
                 </Button>
                 <Region HBox.hgrow="ALWAYS" style="-fx-min-width: 20px" />
-                <Button fx:id="reserveAddress" text="Reserve for Withdrawal" onAction="#reserveAddress">
+                <Button fx:id="reserveAddress" text="Reserve Address for Sidechain Withdrawal" onAction="#reserveAddress">
                     <tooltip>
                         <Tooltip text="Use for an address given to a sidechain, so that it is not offered again while the withdrawal is pending" />
                     </tooltip>
