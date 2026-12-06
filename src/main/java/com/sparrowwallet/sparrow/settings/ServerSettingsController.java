@@ -85,6 +85,8 @@ public class ServerSettingsController extends SettingsDetailController {
 
     private BitWindow.Status bitWindow;
 
+    private ServerType initialServerType;
+
     @FXML
     private Form publicElectrumForm;
 
@@ -221,7 +223,12 @@ public class ServerSettingsController extends SettingsDetailController {
                 BitWindow.Status status = BitWindow.check(settings);
                 Platform.runLater(() -> {
                     bitWindow = status;
-                    updateBitWindow(config);
+                    //A new user who runs BitWindow gets their own node and enforcer, rather than a public server, unless they have already chosen
+                    if(shouldPreselectBitWindow(getMasterController().isInitialSetup(), status, initialServerType, config.getServerType())) {
+                        useBitWindow(config);
+                    } else {
+                        updateBitWindow(config);
+                    }
                 });
             }, "BitWindow check");
             thread.setDaemon(true);
@@ -259,6 +266,7 @@ public class ServerSettingsController extends SettingsDetailController {
             serverTypeToggleGroup.getToggles().remove(publicElectrumToggle);
         }
         serverTypeToggleGroup.selectToggle(serverTypeToggleGroup.getToggles().stream().filter(toggle -> toggle.getUserData() == serverType).findFirst().orElse(null));
+        initialServerType = config.getServerType();
 
         List<PolicyType> policyTypes = AppServices.get().getOpenWallets().keySet().stream().map(Wallet::getPolicyType).filter(Objects::nonNull).collect(Collectors.toList());
         publicElectrumServer.setButtonCell(new PublicElectrumServerButtonCell());
@@ -1239,9 +1247,18 @@ public class ServerSettingsController extends SettingsDetailController {
         bitWindowStatus.setText((inUse ? "In use, " : "Found, ") + getBitWindowState(bitWindow));
         bitWindowStatus.setTooltip(new Tooltip((inUse ? "Swamp Wallet is using" : "Found") + " BitWindow on this computer. Its eCash node is at block " +
                 String.format("%,d", bitWindow.nodeHeight()) + (bitWindow.isEnforcerRunning() ? " and its enforcer at block " + String.format("%,d", bitWindow.enforcerHeight()) :
-                ", but its enforcer is not running, so deposits and withdrawal bundles cannot be checked") + "."));
+                ", but its enforcer is not running, so deposits and withdrawal bundles cannot be checked") + "." +
+                (inUse && getMasterController().isInitialSetup() ? " Selected for you. Choose Public Server to use a public server instead." : "")));
         useBitWindow.setVisible(!inUse);
         useBitWindow.disableProperty().bind(coreHost.disabledProperty());
+    }
+
+    /**
+     * @return whether to switch to BitWindow without being asked: only during first-run setup, only if both its node and enforcer are running,
+     * so deposits are never pointed at an enforcer that isn't there, and only if the user has not already chosen another server type
+     */
+    static boolean shouldPreselectBitWindow(boolean initialSetup, BitWindow.Status status, ServerType initialServerType, ServerType currentServerType) {
+        return initialSetup && status.isNodeRunning() && status.isEnforcerRunning() && currentServerType == initialServerType;
     }
 
     static String getBitWindowState(BitWindow.Status status) {

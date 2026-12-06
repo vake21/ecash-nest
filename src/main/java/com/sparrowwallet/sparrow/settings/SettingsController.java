@@ -1,3 +1,4 @@
+// Modified from the original for Swamp Wallet, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.settings;
 
 import com.sparrowwallet.sparrow.AppServices;
@@ -35,6 +36,8 @@ public class SettingsController implements Initializable {
 
     private final BooleanProperty reconnectOnClosing = new SimpleBooleanProperty(false);
 
+    private boolean initialSetup;
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
 
@@ -56,6 +59,17 @@ public class SettingsController implements Initializable {
             String fxmlName = settingsGroup.toString().toLowerCase(Locale.ROOT);
             setPreferencePane(fxmlName);
         });
+    }
+
+    /**
+     * @return true when Settings is shown as part of first-run setup, straight after the Welcome dialog
+     */
+    public boolean isInitialSetup() {
+        return initialSetup;
+    }
+
+    public void setInitialSetup(boolean initialSetup) {
+        this.initialSetup = initialSetup;
     }
 
     public void selectGroup(SettingsGroup settingsGroup) {

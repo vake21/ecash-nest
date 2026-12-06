@@ -1,3 +1,4 @@
+// Modified from the original for Swamp Wallet, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.settings;
 
 import com.sparrowwallet.sparrow.AppServices;
@@ -32,6 +33,8 @@ public class SettingsDialog extends Dialog<Boolean> {
             dialogPane.setContent(Borders.wrap(settingsLoader.load()).emptyBorder().buildAll());
             SettingsController settingsController = settingsLoader.getController();
             settingsController.initializeView(Config.get());
+            //Set before a group is selected, since selecting one loads its pane
+            settingsController.setInitialSetup(initialSetup);
             if(initialGroup != null) {
                 settingsController.selectGroup(initialGroup);
             } else {

@@ -50,6 +50,7 @@
                 </Label>
                 <Label text="If you are running your own ECX node, you can configure Swamp Wallet to connect to it directly. " wrapText="true" styleClass="content-text" />
                 <Label text="This means you are not sharing your transaction data, but be aware ECX node stores your balance, transactions and public keys unencrypted on that node, which is not ideal for true cold storage." wrapText="true" styleClass="content-text" />
+                <Label text="If BitWindow is running on this computer, Swamp Wallet will use its ECX node on the next screen. BitWindow also runs the enforcer, which Swamp Wallet needs to make deposits to sidechains." wrapText="true" styleClass="content-text" />
                 <Label text="A green toggle means you are connected to an ECX node." wrapText="true" styleClass="content-text" />
             </VBox>
             <VBox fx:id="step4" spacing="15">
