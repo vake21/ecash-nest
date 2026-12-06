@@ -66,7 +66,7 @@
         <HBox alignment="CENTER_RIGHT" spacing="20">
             <BorderPane.margin><Insets top="15" /></BorderPane.margin>
             <Button fx:id="clearButton" text="Clear" onAction="#clear" prefWidth="140" />
-            <Button fx:id="createButton" text="Create Deposit" onAction="#create" prefWidth="170" />
+            <Button fx:id="createButton" text="Create Deposit" onAction="#create" prefWidth="170" styleClass="primary-button" />
         </HBox>
     </bottom>
 </BorderPane>

@@ -499,6 +499,24 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
     -fx-font-weight: bold;
 }
 
+/* The main action of a screen that is not its default button (e.g. Create Deposit) looks the same */
+.root .button.primary-button {
+    -fx-background-color: #e8a84a;
+    -fx-text-fill: #1b1306;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+}
+
+.root .button.primary-button:hover {
+    -fx-background-color: #f2bb63;
+}
+
+.root .button.primary-button:disabled {
+    -fx-background-color: #7a6238;
+    -fx-text-fill: #2a1f0c;
+    -fx-opacity: 0.6;
+}
+
 .root .button:default:hover {
     -fx-background-color: #f2bb63;
 }

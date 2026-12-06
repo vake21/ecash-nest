@@ -13,6 +13,8 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 import javafx.scene.text.TextFlow;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Asks the user to check a deposit before its transaction is created. Laid out like ECX Signer's "Deposit to" screen, so
@@ -22,6 +24,9 @@ import javafx.scene.text.TextFlow;
 class DepositReviewDialog extends Dialog<ButtonType> {
     static final ButtonType BACK = new ButtonType("Back", ButtonBar.ButtonData.CANCEL_CLOSE);
     static final ButtonType CREATE = new ButtonType("Create Transaction", ButtonBar.ButtonData.OK_DONE);
+
+    //The most address characters on one line of the dialog
+    static final int ADDRESS_LINE_MAX = 30;
 
     //How many characters at each end of the address are picked out, as on ECX Signer
     static final int ADDRESS_ENDS = 7;
@@ -82,19 +87,55 @@ class DepositReviewDialog extends Dialog<ButtonType> {
     }
 
     private static TextFlow createAddress(String address) {
-        String[] parts = splitAddress(address);
         TextFlow flow = new TextFlow();
-        for(int i = 0; i < parts.length; i++) {
-            if(parts[i].isEmpty()) {
-                continue;
+        int start = 0;
+        List<String> lines = addressLines(address);
+        for(int l = 0; l < lines.size(); l++) {
+            if(l > 0) {
+                flow.getChildren().add(new Text("\n"));
             }
-            Text text = new Text(i == 1 ? " " + parts[i] + " " : parts[i]);
-            text.getStyleClass().addAll("deposit-review-address", i == 1 ? "deposit-review-address-middle" : "deposit-review-address-end");
-            flow.getChildren().add(text);
+            String line = lines.get(l);
+            //Within the line, colour the address's first and last characters, with a space either side of the middle
+            int headEnd = Math.min(line.length(), Math.max(0, ADDRESS_ENDS - start));
+            int tailStart = Math.max(headEnd, Math.min(line.length(), address.length() - ADDRESS_ENDS - start));
+            if(address.length() <= 2 * ADDRESS_ENDS) {
+                headEnd = line.length();
+                tailStart = line.length();
+            }
+            addAddressText(flow, line.substring(0, headEnd), "deposit-review-address-end");
+            String middle = line.substring(headEnd, tailStart);
+            if(!middle.isEmpty()) {
+                addAddressText(flow, (headEnd > 0 ? " " : "") + middle + (tailStart < line.length() ? " " : ""), "deposit-review-address-middle");
+            } else if(headEnd > 0 && tailStart < line.length()) {
+                addAddressText(flow, " ", "deposit-review-address-middle");
+            }
+            addAddressText(flow, line.substring(tailStart), "deposit-review-address-end");
+            start += line.length();
         }
         flow.setTextAlignment(TextAlignment.CENTER);
         flow.setMaxWidth(400);
         return flow;
+    }
+
+    private static void addAddressText(TextFlow flow, String value, String styleClass) {
+        if(!value.isEmpty()) {
+            Text text = new Text(value);
+            text.getStyleClass().addAll("deposit-review-address", styleClass);
+            flow.getChildren().add(text);
+        }
+    }
+
+    /**
+     * Splits an address into lines of even length, so a long address breaks in its middle rather than after its start
+     */
+    static List<String> addressLines(String address) {
+        int lineCount = Math.max(1, (address.length() + ADDRESS_LINE_MAX - 1) / ADDRESS_LINE_MAX);
+        int perLine = (address.length() + lineCount - 1) / lineCount;
+        List<String> lines = new ArrayList<>();
+        for(int i = 0; i < address.length(); i += perLine) {
+            lines.add(address.substring(i, Math.min(address.length(), i + perLine)));
+        }
+        return lines;
     }
 
     /**
