@@ -325,7 +325,7 @@ public class DepositController extends WalletFormController implements Initializ
 
     private void update() {
         Double typicalRate = getFeeRate();
-        feeTotal.setText(typicalRate == null ? "" : "about " + format.formatSatsValue(getTypicalFee(typicalRate)) + " sats in total");
+        feeTotal.setText(typicalRate == null ? "" : "= " + format.formatSatsValue(getTypicalFee(typicalRate)) + " sats");
         String maxMessage = updateMax();
         String message = maxMessage == null ? "" : maxMessage;
         sidechain.setText("");
