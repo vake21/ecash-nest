@@ -145,6 +145,9 @@ public class DepositController extends WalletFormController implements Initializ
         //Shown once the address says which sidechain it is for
         sidechainField.managedProperty().bind(sidechainField.visibleProperty());
         sidechainField.visibleProperty().bind(sidechain.textProperty().isNotEmpty());
+        //The Sidechains list's status line takes no room once the list is shown
+        sidechainListStatus.managedProperty().bind(sidechainListStatus.visibleProperty());
+        sidechainListStatus.visibleProperty().bind(sidechainListStatus.textProperty().isNotEmpty());
 
         updateUnit(Config.get().getUnitFormat(), Config.get().getBitcoinUnit());
         //The amount stays typeable: typing turns Max off, and Max fills in the most that can be deposited
@@ -218,8 +221,7 @@ public class DepositController extends WalletFormController implements Initializ
             sidechainRows.getChildren().add(row);
             sidechainRowsBySlot.put(status.sidechain().slot(), row);
         }
-        Integer height = AppServices.getCurrentBlockHeight();
-        sidechainListStatus.setText(statuses.isEmpty() ? "No sidechains are active." : height == null ? "" : "Checked at block " + height + ".");
+        sidechainListStatus.setText(statuses.isEmpty() ? "No sidechains are active." : "");
         int slot = highlightedSlot;
         highlightedSlot = -1;
         highlightSidechain(slot);
