@@ -44,6 +44,12 @@
     -fx-graphic-text-gap: 5;
 }
 
+/* The open tab stands out from the others */
+#tabs > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-font-weight: bold;
+    -fx-font-size: 1.25em;
+}
+
 #tabs > .tab-header-area > .headers-region > .long-transaction-tab .tab-label {
     -fx-pref-width: 300;
 }
