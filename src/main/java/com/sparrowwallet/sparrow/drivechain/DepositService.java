@@ -22,10 +22,13 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.concurrent.Callable;
 import java.util.function.Function;
 
 /**
@@ -193,6 +196,60 @@ public class DepositService {
         }
 
         return false;
+    }
+
+    public enum Status {
+        FREE, FIRST_DEPOSIT, BUSY, BLOCKED, UNCHECKED
+    }
+
+    /**
+     * Whether an active sidechain can take a deposit now
+     *
+     * @param message why it is blocked or could not be checked, or null
+     */
+    public record SidechainStatus(Sidechain sidechain, Status status, String message) {
+    }
+
+    /**
+     * Works out a sidechain's status from checking its treasury
+     */
+    static SidechainStatus getStatus(Sidechain sidechain, Callable<SidechainState> check) {
+        if(sidechain.getBlockedReason() != null) {
+            return new SidechainStatus(sidechain, Status.BLOCKED, sidechain.getBlockedReason());
+        }
+        try {
+            SidechainState state = check.call();
+            return new SidechainStatus(sidechain, state.treasury().isEmpty() ? Status.FIRST_DEPOSIT : Status.FREE, null);
+        } catch(SidechainBusyException e) {
+            return new SidechainStatus(sidechain, Status.BUSY, e.getMessage());
+        } catch(Exception e) {
+            return new SidechainStatus(sidechain, Status.UNCHECKED, e.getMessage());
+        }
+    }
+
+    /**
+     * Lists the sidechains active on ECX, in slot order, each with whether it can take a deposit now
+     */
+    public static class StatusService extends Service<List<SidechainStatus>> {
+        @Override
+        protected Task<List<SidechainStatus>> createTask() {
+            return new Task<>() {
+                @Override
+                protected List<SidechainStatus> call() throws Exception {
+                    DepositService service = new DepositService();
+                    List<Sidechain> sidechains = new ArrayList<>(service.enforcerClient.getSidechains());
+                    sidechains.sort(Comparator.comparingInt(Sidechain::slot));
+                    List<SidechainStatus> statuses = new ArrayList<>();
+                    for(Sidechain sidechain : sidechains) {
+                        if(isCancelled()) {
+                            break;
+                        }
+                        statuses.add(getStatus(sidechain, () -> service.getState(sidechain.slot())));
+                    }
+                    return statuses;
+                }
+            };
+        }
     }
 
     public static class StateService extends Service<SidechainState> {

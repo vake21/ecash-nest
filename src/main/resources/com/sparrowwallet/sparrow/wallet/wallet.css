@@ -165,10 +165,56 @@
     -fx-font-weight: bold;
 }
 /* Whether a sidechain can take a deposit now, on the Deposit to Sidechain screen */
-.sidechain-free {
+/* .label too, so the dark theme's plain .label colour, loaded later, does not win */
+.label.sidechain-free {
     -fx-text-fill: #50a14f;
 }
 
-.sidechain-busy {
+.label.sidechain-busy {
     -fx-text-fill: #d19a00;
+}
+
+/* The Sidechains list beside the deposit form */
+.sidechain-scroll, .sidechain-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.sidechain-row {
+    -fx-padding: 6 8 6 8;
+    -fx-background-radius: 6;
+}
+
+.sidechain-row-selected {
+    -fx-background-color: rgba(128, 128, 128, 0.18);
+}
+
+.sidechain-name {
+    -fx-font-weight: bold;
+}
+
+.sidechain-detail {
+    -fx-font-size: 0.9em;
+}
+
+.label.sidechain-blocked {
+    -fx-text-fill: #9a9a9a;
+}
+
+.sidechain-initial {
+    -fx-background-color: rgba(128, 128, 128, 0.15);
+    -fx-border-color: rgba(128, 128, 128, 0.35);
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+}
+
+.sidechain-initial > .label.label {
+    -fx-font-size: 1.15em;
+    -fx-font-weight: bold;
+    -fx-text-fill: #9a9a9a;
+}
+
+.sidechain-row .hyperlink {
+    -fx-padding: 0;
 }

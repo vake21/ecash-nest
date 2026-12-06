@@ -15,6 +15,7 @@ import com.sparrowwallet.sparrow.AppServices;
 import com.sparrowwallet.sparrow.EventManager;
 import com.sparrowwallet.sparrow.drivechain.DepositService;
 import com.sparrowwallet.sparrow.drivechain.PastDeposits;
+import com.sparrowwallet.sparrow.drivechain.SidechainInfo;
 import com.sparrowwallet.sparrow.event.*;
 import com.sparrowwallet.sparrow.UnitFormat;
 import com.sparrowwallet.sparrow.control.CoinTextFormatter;
@@ -29,11 +30,19 @@ import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import org.slf4j.Logger;
 import tornadofx.control.Field;
 import org.slf4j.LoggerFactory;
 
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URL;
@@ -93,6 +102,17 @@ public class DepositController extends WalletFormController implements Initializ
 
     @FXML
     private TableView<PastDeposits.PastDeposit> pastDeposits;
+
+    @FXML
+    private VBox sidechainRows;
+
+    @FXML
+    private Label sidechainListStatus;
+
+    //The Sidechains list beside the form: every active sidechain with its logo, whether it is free, and a link
+    private DepositService.StatusService sidechainListService;
+    private final Map<Integer, HBox> sidechainRowsBySlot = new HashMap<>();
+    private int highlightedSlot = -1;
 
     //Transactions fetched from the server to show past deposits' amounts and fees, such as the treasury each deposit spent
     private static final Map<Sha256Hash, Transaction> fetchedTransactions = new ConcurrentHashMap<>();
@@ -156,6 +176,138 @@ public class DepositController extends WalletFormController implements Initializ
 
         initializePastDeposits();
         refreshPastDeposits();
+        refreshSidechainList();
+    }
+
+    private void refreshSidechainList() {
+        if(sidechainListService != null) {
+            sidechainListService.cancel();
+        }
+        if(!AppServices.isConnected()) {
+            sidechainListService = null;
+            if(sidechainRows.getChildren().isEmpty()) {
+                sidechainListStatus.setText("Connect to a server to see the sidechains.");
+            }
+            return;
+        }
+
+        if(sidechainRows.getChildren().isEmpty()) {
+            sidechainListStatus.setText("Checking the sidechains...");
+        }
+        DepositService.StatusService service = new DepositService.StatusService();
+        sidechainListService = service;
+        service.setOnSucceeded(_ -> {
+            if(sidechainListService == service) {
+                showSidechainList(service.getValue());
+            }
+        });
+        service.setOnFailed(_ -> {
+            if(sidechainListService == service) {
+                log.debug("Could not list the sidechains", service.getException());
+                sidechainListStatus.setText("Could not reach the enforcer to list the sidechains.");
+            }
+        });
+        service.start();
+    }
+
+    private void showSidechainList(List<DepositService.SidechainStatus> statuses) {
+        sidechainRows.getChildren().clear();
+        sidechainRowsBySlot.clear();
+        for(DepositService.SidechainStatus status : statuses) {
+            HBox row = createSidechainRow(status);
+            sidechainRows.getChildren().add(row);
+            sidechainRowsBySlot.put(status.sidechain().slot(), row);
+        }
+        Integer height = AppServices.getCurrentBlockHeight();
+        sidechainListStatus.setText(statuses.isEmpty() ? "No sidechains are active." : height == null ? "" : "Checked at block " + height + ".");
+        int slot = highlightedSlot;
+        highlightedSlot = -1;
+        highlightSidechain(slot);
+    }
+
+    private HBox createSidechainRow(DepositService.SidechainStatus status) {
+        int slot = status.sidechain().slot();
+        String name = Drivechain.getName(slot);
+        if(name.equals("Slot " + slot) && !status.sidechain().title().isEmpty()) {
+            name = status.sidechain().title();
+        }
+        Optional<SidechainInfo> info = SidechainInfo.get(slot);
+
+        Label nameLabel = new Label(name);
+        nameLabel.getStyleClass().add("sidechain-name");
+        Label detail = new Label("Slot " + slot + " \u00b7 " + getStatusText(status.status()));
+        detail.getStyleClass().add("sidechain-detail");
+        switch(status.status()) {
+            case FREE, FIRST_DEPOSIT -> detail.getStyleClass().add("sidechain-free");
+            case BUSY -> detail.getStyleClass().add("sidechain-busy");
+            case BLOCKED -> detail.getStyleClass().add("sidechain-blocked");
+            default -> {}
+        }
+        String tooltip = switch(status.status()) {
+            case FIRST_DEPOSIT -> "No one has deposited to this sidechain yet, so a deposit would create its treasury.";
+            case BUSY -> "Only one deposit or withdrawal per sidechain can be mined in each block. This is checked again when the next block arrives.";
+            default -> status.message();
+        };
+        if(tooltip != null) {
+            detail.setTooltip(new Tooltip(tooltip));
+        }
+
+        VBox text = new VBox(2, nameLabel, detail);
+        info.filter(i -> i.link() != null).ifPresent(i -> {
+            Hyperlink link = new Hyperlink(i.linkText());
+            link.setTooltip(new Tooltip(i.link()));
+            link.setOnAction(_ -> AppServices.get().getApplication().getHostServices().showDocument(i.link()));
+            text.getChildren().add(link);
+        });
+
+        HBox row = new HBox(10, createSidechainLogo(info.map(SidechainInfo::getLogoResource).orElse(null), name), text);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("sidechain-row");
+        return row;
+    }
+
+    static String getStatusText(DepositService.Status status) {
+        return switch(status) {
+            case FREE -> "Free";
+            case FIRST_DEPOSIT -> "Free, no deposits yet";
+            case BUSY -> "Busy";
+            case BLOCKED -> "Do not deposit";
+            case UNCHECKED -> "Could not check";
+        };
+    }
+
+    private static Node createSidechainLogo(String resource, String name) {
+        final double size = 36;
+        if(resource != null) {
+            InputStream stream = DepositController.class.getResourceAsStream(resource);
+            if(stream != null) {
+                ImageView view = new ImageView(new Image(stream, size * 2, size * 2, true, true));
+                view.setFitWidth(size);
+                view.setFitHeight(size);
+                view.setSmooth(true);
+                return view;
+            }
+        }
+        StackPane tile = new StackPane(new Label(name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT)));
+        tile.getStyleClass().add("sidechain-initial");
+        tile.setMinSize(size, size);
+        tile.setMaxSize(size, size);
+        return tile;
+    }
+
+    private void highlightSidechain(int slot) {
+        if(slot == highlightedSlot) {
+            return;
+        }
+        HBox previous = sidechainRowsBySlot.get(highlightedSlot);
+        if(previous != null) {
+            previous.getStyleClass().remove("sidechain-row-selected");
+        }
+        highlightedSlot = slot;
+        HBox row = sidechainRowsBySlot.get(slot);
+        if(row != null) {
+            row.getStyleClass().add("sidechain-row-selected");
+        }
     }
 
     private void initializePastDeposits() {
@@ -329,11 +481,13 @@ public class DepositController extends WalletFormController implements Initializ
         String maxMessage = updateMax();
         String message = maxMessage == null ? "" : maxMessage;
         sidechain.setText("");
+        int addressSlot = -1;
         boolean valid = false;
         if(!address.getText().isBlank()) {
             try {
                 DepositAddress depositAddress = DepositAddress.fromString(address.getText());
                 sidechain.setText(Drivechain.getName(depositAddress.slot()) + " (slot " + depositAddress.slot() + ")");
+                addressSlot = depositAddress.slot();
                 if(depositAddress.slot() != availabilitySlot) {
                     checkAvailability(depositAddress.slot());
                 }
@@ -359,6 +513,7 @@ public class DepositController extends WalletFormController implements Initializ
                 message = e.getMessage();
             }
         }
+        highlightSidechain(addressSlot);
         if(sidechain.getText().isEmpty() && availabilitySlot >= 0) {
             clearAvailability();
         }
@@ -556,6 +711,7 @@ public class DepositController extends WalletFormController implements Initializ
             }
             update();
             refreshPastDeposits();
+            refreshSidechainList();
         });
     }
 
@@ -571,6 +727,7 @@ public class DepositController extends WalletFormController implements Initializ
             if(availabilitySlot >= 0 && !working) {
                 checkAvailability(availabilitySlot);
             }
+            refreshSidechainList();
         });
     }
 
