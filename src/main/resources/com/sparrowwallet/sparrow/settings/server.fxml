@@ -66,6 +66,9 @@
                     </buttons>
                 </SegmentedButton>
             </Field>
+            <Field text="Enforcer:">
+                <TextField fx:id="enforcerUrl" /><HelpLabel helpText="The sidechain enforcer used to make deposits to sidechains. Leave empty for the public one. BitWindow's own enforcer is at http://127.0.0.1:50051" />
+            </Field>
         </Fieldset>
     </Form>
 

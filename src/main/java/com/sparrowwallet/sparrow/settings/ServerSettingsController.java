@@ -18,6 +18,7 @@ import com.sparrowwallet.sparrow.control.TextFieldValidator;
 import com.sparrowwallet.sparrow.control.UnlabeledToggleSwitch;
 import com.sparrowwallet.sparrow.event.*;
 import com.sparrowwallet.sparrow.glyphfont.FontAwesome5;
+import com.sparrowwallet.sparrow.drivechain.EnforcerClient;
 import com.sparrowwallet.sparrow.io.Config;
 import com.sparrowwallet.sparrow.io.Server;
 import com.sparrowwallet.sparrow.io.Storage;
@@ -68,6 +69,9 @@ public class ServerSettingsController extends SettingsDetailController {
 
     @FXML
     private ToggleButton publicElectrumToggle;
+
+    @FXML
+    private TextField enforcerUrl;
 
     @FXML
     private Form publicElectrumForm;
@@ -191,6 +195,11 @@ public class ServerSettingsController extends SettingsDetailController {
         });
 
         Platform.runLater(this::setupValidation);
+
+        //Empty means the public enforcer
+        enforcerUrl.setPromptText(EnforcerClient.DEFAULT_URL);
+        enforcerUrl.setText(config.getEnforcerUrl() == null ? "" : config.getEnforcerUrl());
+        enforcerUrl.textProperty().addListener((_, _, text) -> config.setEnforcerUrl(normalizeEnforcerUrl(text)));
 
         publicElectrumForm.managedProperty().bind(publicElectrumForm.visibleProperty());
         coreForm.managedProperty().bind(coreForm.visibleProperty());
@@ -1184,5 +1193,19 @@ public class ServerSettingsController extends SettingsDetailController {
                 setGraphic(null);
             }
         }
+    }
+
+    /**
+     * @return the enforcer URL without surrounding spaces or a trailing slash, or null for the public enforcer
+     */
+    static String normalizeEnforcerUrl(String text) {
+        String url = text == null ? "" : text.trim();
+        while(url.endsWith("/")) {
+            url = url.substring(0, url.length() - 1);
+        }
+        if(url.isEmpty()) {
+            return null;
+        }
+        return url.contains("://") ? url : "http://" + url;
     }
 }
