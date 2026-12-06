@@ -113,4 +113,57 @@ public class DepositServiceTest {
         transaction.addOutput(value, Drivechain.getTreasuryScript(9));
         return new Transaction(transaction.bitcoinSerialize());
     }
+
+    private static final Sha256Hash CTIP_TXID = Sha256Hash.wrap("1111111111111111111111111111111111111111111111111111111111111111");
+    private static final EnforcerClient.Ctip NODE_CTIP = new EnforcerClient.Ctip(CTIP_TXID, 0, 11649412184L);
+
+    private static Map<String, Object> txOut(String scriptHex, Object value) {
+        return Map.of("value", value, "scriptPubKey", Map.of("hex", scriptHex));
+    }
+
+    private static void checkNode(Map<String, Object> unspent, String spender) throws IOException {
+        DepositService.checkNode(NODE_CTIP, 9, outpoint -> {
+            Assertions.assertEquals(new DepositService.Outpoint(CTIP_TXID, 0), outpoint);
+            return unspent;
+        }, outpoint -> spender, THUNDER);
+    }
+
+    @Test
+    public void nodeTreasuryUnspent() throws IOException {
+        //As the node's JSON gives it: a decimal number of ECX, which may be read as a Double or a BigDecimal
+        checkNode(txOut("b7010951", 116.49412184), null);
+        checkNode(txOut("b7010951", new java.math.BigDecimal("116.49412184")), null);
+    }
+
+    @Test
+    public void nodeTreasuryWaitingSpend() {
+        IOException e = Assertions.assertThrows(IOException.class, () -> checkNode(null, "2222222222222222222222222222222222222222222222222222222222222222"));
+        Assertions.assertTrue(e.getMessage().startsWith("Another deposit to or withdrawal from Thunder"), e.getMessage());
+    }
+
+    @Test
+    public void nodeTreasurySpentInBlock() {
+        IOException e = Assertions.assertThrows(IOException.class, () -> checkNode(null, null));
+        Assertions.assertTrue(e.getMessage().startsWith("The enforcer and the node do not agree"), e.getMessage());
+    }
+
+    @Test
+    public void nodeTreasuryWrongScriptOrValue() {
+        //zSide's treasury script, not Thunder's
+        Assertions.assertThrows(IOException.class, () -> checkNode(txOut("b7016251", 116.49412184), null));
+        Assertions.assertThrows(IOException.class, () -> checkNode(txOut("b7010951", 116.49412183), null));
+        Assertions.assertThrows(IOException.class, () -> checkNode(Map.of("value", 1.0), null));
+    }
+
+    @Test
+    public void nodeNoTreasuryYet() throws IOException {
+        DepositService.checkNode(null, 9, outpoint -> { throw new AssertionError("not asked"); }, outpoint -> { throw new AssertionError("not asked"); }, THUNDER);
+    }
+
+    @Test
+    public void spendingTxid() {
+        Assertions.assertNull(DepositService.getSpendingTxid(null));
+        Assertions.assertNull(DepositService.getSpendingTxid(List.of(Map.of("txid", "aa", "vout", 0))));
+        Assertions.assertEquals("bb", DepositService.getSpendingTxid(List.of(Map.of("txid", "aa", "vout", 0, "spendingtxid", "bb"))));
+    }
 }

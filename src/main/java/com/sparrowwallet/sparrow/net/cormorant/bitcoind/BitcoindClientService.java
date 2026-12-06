@@ -1,3 +1,4 @@
+// Modified from the original for Swamp Wallet, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.net.cormorant.bitcoind;
 
 import com.github.arteam.simplejsonrpc.client.JsonRpcParams;
@@ -60,6 +61,13 @@ public interface BitcoindClientService {
 
     @JsonRpcMethod("getmempoolentry")
     MempoolEntry getMempoolEntry(@JsonRpcParam("txid") String txid);
+
+    //Null when the output is spent, including by a transaction still in the mempool
+    @JsonRpcMethod("gettxout")
+    Map<String, Object> getTxOut(@JsonRpcParam("txid") String txid, @JsonRpcParam("n") int n, @JsonRpcParam("include_mempool") boolean includeMempool);
+
+    @JsonRpcMethod("gettxspendingprevout")
+    List<Map<String, Object>> getTxSpendingPrevout(@JsonRpcParam("outputs") List<Map<String, Object>> outputs);
 
     @JsonRpcMethod("listsinceblock")
     ListSinceBlock listSinceBlock(@JsonRpcParam("blockhash") @JsonRpcOptional String blockhash, @JsonRpcParam("target_confirmations") int targetConfirmations,

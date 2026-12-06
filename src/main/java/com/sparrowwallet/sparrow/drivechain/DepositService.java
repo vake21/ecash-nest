@@ -7,7 +7,12 @@ import com.sparrowwallet.drongo.protocol.Transaction;
 import com.sparrowwallet.drongo.protocol.TransactionInput;
 import com.sparrowwallet.drongo.protocol.TransactionOutput;
 import com.sparrowwallet.drongo.wallet.BlockTransaction;
+import com.sparrowwallet.drongo.Utils;
+import com.sparrowwallet.sparrow.io.Config;
 import com.sparrowwallet.sparrow.net.ElectrumServer;
+import com.sparrowwallet.sparrow.net.ServerType;
+import com.sparrowwallet.sparrow.net.cormorant.Cormorant;
+import com.sparrowwallet.sparrow.net.cormorant.bitcoind.BitcoindClientService;
 import com.sparrowwallet.sparrow.net.ScriptHashTx;
 import com.sparrowwallet.sparrow.net.ServerException;
 import javafx.concurrent.Service;
@@ -16,7 +21,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Function;
@@ -40,17 +47,25 @@ public class DepositService {
         }
 
         ElectrumServer electrumServer = new ElectrumServer();
-        List<ScriptHashTx> history = electrumServer.getScriptHistory(Drivechain.getTreasuryScript(slot));
         Optional<EnforcerClient.Ctip> optCtip = enforcerClient.getCtip(slot);
-        checkHistory(history, optCtip.orElse(null), txid -> {
-            try {
-                BlockTransaction unconfirmed = electrumServer.getTransaction(txid);
-                return unconfirmed == null ? null : unconfirmed.getTransaction();
-            } catch(ServerException e) {
-                log.warn("Could not fetch unconfirmed treasury transaction " + txid, e);
-                return null;
-            }
-        }, sidechain);
+        Cormorant cormorant = ElectrumServer.getCormorant();
+        if(Config.get().getServerType() == ServerType.BITCOIN_CORE && cormorant != null && cormorant.isRunning()) {
+            //Connected to a node rather than an Electrum server, which only knows the history of this app's own wallets, so ask the node instead
+            BitcoindClientService node = cormorant.getBitcoindClient().getBitcoindService();
+            checkNode(optCtip.orElse(null), slot, outpoint -> node.getTxOut(outpoint.txid().toString(), outpoint.index(), true),
+                    outpoint -> getSpendingTxid(node.getTxSpendingPrevout(List.of(Map.of("txid", outpoint.txid().toString(), "vout", outpoint.index())))), sidechain);
+        } else {
+            List<ScriptHashTx> history = electrumServer.getScriptHistory(Drivechain.getTreasuryScript(slot));
+            checkHistory(history, optCtip.orElse(null), txid -> {
+                try {
+                    BlockTransaction unconfirmed = electrumServer.getTransaction(txid);
+                    return unconfirmed == null ? null : unconfirmed.getTransaction();
+                } catch(ServerException e) {
+                    log.warn("Could not fetch unconfirmed treasury transaction " + txid, e);
+                    return null;
+                }
+            }, sidechain);
+        }
         if(optCtip.isEmpty()) {
             return new SidechainState(sidechain, Optional.empty());
         }
@@ -87,6 +102,47 @@ public class DepositService {
         if(ctipTxid == null ? last != null : !ctipTxid.toString().equals(last)) {
             throw new IOException("The enforcer and the server do not agree on the current treasury of " + sidechain + ". One may be behind the other, so try again shortly.");
         }
+    }
+
+    public record Outpoint(Sha256Hash txid, int index) {
+    }
+
+    /**
+     * The check made when connected to a node: the output the enforcer says holds the treasury must still be unspent, counting transactions
+     * waiting in the node's mempool, and must be this sidechain's treasury holding the value the enforcer gives. A node needs no index for this.
+     * Without a treasury yet, there is nothing to check: unlike an Electrum server, a node cannot list waiting first deposits to a sidechain.
+     *
+     * @param txOut returns the node's gettxout result for an outpoint, counting the mempool, or null where it is spent
+     * @param spendingTxid returns the txid of a mempool transaction spending an outpoint, or null where there is none
+     */
+    static void checkNode(EnforcerClient.Ctip ctip, int slot, Function<Outpoint, Map<String, Object>> txOut, Function<Outpoint, String> spendingTxid,
+                          Sidechain sidechain) throws IOException {
+        if(ctip == null) {
+            return;
+        }
+
+        Outpoint outpoint = new Outpoint(ctip.txid(), ctip.index());
+        Map<String, Object> unspent = txOut.apply(outpoint);
+        if(unspent == null) {
+            if(spendingTxid.apply(outpoint) != null) {
+                throw new IOException("Another deposit to or withdrawal from " + sidechain + " is waiting to be confirmed. Only one can be made at a time, so try again after the next block.");
+            }
+            throw new IOException("The enforcer and the node do not agree on the current treasury of " + sidechain + ". One may be behind the other, so try again shortly.");
+        }
+
+        try {
+            String script = (String)((Map<?, ?>)unspent.get("scriptPubKey")).get("hex");
+            long value = new BigDecimal(unspent.get("value").toString()).movePointRight(8).longValueExact();
+            if(!Utils.bytesToHex(Drivechain.getTreasuryScript(slot).getProgram()).equals(script) || value != ctip.value()) {
+                throw new IOException("The enforcer and the node do not agree on the current treasury of " + sidechain + ". One may be behind the other, so try again shortly.");
+            }
+        } catch(RuntimeException e) {
+            throw new IOException("The node returned an invalid treasury output for " + sidechain, e);
+        }
+    }
+
+    static String getSpendingTxid(List<Map<String, Object>> spending) {
+        return spending == null || spending.isEmpty() || !(spending.getFirst().get("spendingtxid") instanceof String txid) ? null : txid;
     }
 
     static Treasury getTreasury(int slot, EnforcerClient.Ctip ctip, Transaction transaction) throws IOException {
