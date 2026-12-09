@@ -1,3 +1,4 @@
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow;
 
 import com.sparrowwallet.drongo.Network;
@@ -117,6 +118,10 @@ public class SparrowDesktop extends Application {
         GlyphFontRegistry.register(new FontAwesome5Brands());
         Font.loadFont(AppServices.class.getResourceAsStream("/font/FragmentMono-Regular.ttf"), 13);
         Font.loadFont(AppServices.class.getResourceAsStream("/font/FragmentMono-Italic.ttf"), 11);
+        //ECX Signer's typefaces: Open Sans for the interface, Inconsolata for amounts, addresses and other fixed-width text
+        for(String face : List.of("OpenSans-Regular", "OpenSans-SemiBold", "OpenSans-Bold", "Inconsolata-Regular", "Inconsolata-SemiBold")) {
+            Font.loadFont(AppServices.class.getResourceAsStream("/font/" + face + ".ttf"), 13);
+        }
         if(OsType.getCurrent() == OsType.MACOS) {
             Font.loadFont(AppServices.class.getResourceAsStream("/font/LiberationSans-Regular.ttf"), 13);
         }

@@ -60,7 +60,7 @@
 
 .id, .fixed-width {
     -fx-font-size: 13px;
-    -fx-font-family: 'Fragment Mono Regular';
+    -fx-font-family: 'Inconsolata';
 }
 
 .form-separator {

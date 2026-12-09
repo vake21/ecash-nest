@@ -1136,15 +1136,29 @@ public class AppServices {
         return getActiveTheme() == Theme.DARK;
     }
 
+    /**
+     * Gives a list of stylesheets the eCash Nest look: nest.css (shapes and fonts shared by both themes) and
+     * the palette of the active theme, darktheme.css or lighttheme.css. Safe to call again when the theme changes.
+     */
+    public static void applyTheme(List<String> stylesheets) {
+        applyTheme(stylesheets, isDarkTheme());
+    }
+
+    public static void applyTheme(List<String> stylesheets, boolean dark) {
+        String nestCss = AppServices.class.getResource("nest.css").toExternalForm();
+        String darkCss = AppServices.class.getResource("darktheme.css").toExternalForm();
+        String lightCss = AppServices.class.getResource("lighttheme.css").toExternalForm();
+        stylesheets.removeAll(List.of(nestCss, darkCss, lightCss));
+        stylesheets.add(nestCss);
+        stylesheets.add(dark ? darkCss : lightCss);
+    }
+
     public static void setStageIcon(Window window) {
         Stage stage = (Stage)window;
         stage.getIcons().add(getWindowIcon());
 
         if(stage.getScene() != null) {
-            String darkCss = AppServices.class.getResource("darktheme.css").toExternalForm();
-            if(isDarkTheme() && !stage.getScene().getStylesheets().contains(darkCss)) {
-                stage.getScene().getStylesheets().add(darkCss);
-            }
+            applyTheme(stage.getScene().getStylesheets());
             if(Config.get().isChunkAddresses()) {
                 stage.getScene().getRoot().getStyleClass().add("chunk-addresses");
             }
@@ -1514,7 +1528,7 @@ public class AppServices {
     }
 
     public static Font getMonospaceFont() {
-        return Font.font("Fragment Mono Regular", 13);
+        return Font.font("Inconsolata", 13);
     }
 
     public static boolean isOnWayland() {

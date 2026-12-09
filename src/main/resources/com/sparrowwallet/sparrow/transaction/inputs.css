@@ -1,3 +1,4 @@
+/* Modified from the original for eCash Nest, 2026. See NOTICE. */
 .version { -fx-fill: color-grey }
 .segwit-marker { -fx-fill: color-grey }
 .segwit-flag { -fx-fill: color-grey }
@@ -23,7 +24,7 @@
 
 .chart-legend-item {
     -fx-font-size: 13px;
-    -fx-font-family: 'Fragment Mono Regular';
+    -fx-font-family: 'Inconsolata';
 }
 
 .default-color0.chart-pie { -fx-pie-color: #ca1243 }

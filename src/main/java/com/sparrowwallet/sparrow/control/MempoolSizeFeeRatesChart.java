@@ -1,3 +1,4 @@
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.control;
 
 import com.sparrowwallet.drongo.OsType;
@@ -65,9 +66,7 @@ public class MempoolSizeFeeRatesChart extends StackedAreaChart<String, Number> {
                 }
 
                 scenePane.getStylesheets().add(AppServices.class.getResource("general.css").toExternalForm());
-                if(AppServices.isDarkTheme()) {
-                    scenePane.getStylesheets().add(AppServices.class.getResource("darktheme.css").toExternalForm());
-                }
+                AppServices.applyTheme(scenePane.getStylesheets());
                 scenePane.getStylesheets().add(AppServices.class.getResource("wallet/wallet.css").toExternalForm());
                 scenePane.getStylesheets().add(AppServices.class.getResource("wallet/send.css").toExternalForm());
 

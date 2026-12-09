@@ -1,3 +1,4 @@
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.wallet;
 
 import com.google.common.eventbus.Subscribe;
@@ -23,6 +24,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import org.controlsfx.control.textfield.CustomPasswordField;
@@ -45,7 +47,7 @@ public class WalletController extends WalletFormController implements Initializa
     private StackPane walletPane;
 
     @FXML
-    private VBox walletMenuBox;
+    private FlowPane walletMenuBox;
 
     @FXML
     private ToggleGroup walletMenu;

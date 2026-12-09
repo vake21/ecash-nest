@@ -105,9 +105,7 @@ public class TransactionDiagram extends GridPane {
                 }
 
                 scenePane.getStylesheets().add(AppServices.class.getResource("general.css").toExternalForm());
-                if(AppServices.isDarkTheme()) {
-                    scenePane.getStylesheets().add(AppServices.class.getResource("darktheme.css").toExternalForm());
-                }
+                AppServices.applyTheme(scenePane.getStylesheets());
                 scenePane.getStylesheets().add(AppServices.class.getResource("wallet/wallet.css").toExternalForm());
                 scenePane.getStylesheets().add(AppServices.class.getResource("wallet/send.css").toExternalForm());
 

@@ -10,77 +10,77 @@
 <?import com.sparrowwallet.sparrow.wallet.Function?>
 
 <BorderPane stylesheets="@wallet.css, @../general.css" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.sparrowwallet.sparrow.wallet.WalletController">
-    <left>
-        <VBox fx:id="walletMenuBox" styleClass="list-menu">
-            <ToggleButton accessibleRole="RADIO_BUTTON" VBox.vgrow="ALWAYS" text="Transactions" contentDisplay="TOP" styleClass="list-item" maxHeight="Infinity">
+    <top>
+        <FlowPane fx:id="walletMenuBox" styleClass="nav-bar">
+            <ToggleButton accessibleRole="RADIO_BUTTON" text="Transactions" contentDisplay="LEFT" styleClass="nav-pill">
                 <toggleGroup>
                     <ToggleGroup fx:id="walletMenu" />
                 </toggleGroup>
                 <graphic>
-                    <Glyph fontFamily="Font Awesome 5 Free Solid" icon="EXCHANGE_ALT" fontSize="20" />
+                    <Glyph fontFamily="Font Awesome 5 Free Solid" icon="EXCHANGE_ALT" fontSize="14" />
                 </graphic>
                 <userData>
                     <Function fx:constant="TRANSACTIONS"/>
                 </userData>
             </ToggleButton>
-            <ToggleButton accessibleRole="RADIO_BUTTON" VBox.vgrow="ALWAYS" text="Send" contentDisplay="TOP" styleClass="list-item" maxHeight="Infinity" toggleGroup="$walletMenu">
+            <ToggleButton accessibleRole="RADIO_BUTTON" text="Send" contentDisplay="LEFT" styleClass="nav-pill" toggleGroup="$walletMenu">
                 <graphic>
-                    <Glyph fontFamily="FontAwesome" icon="SEND" fontSize="20" />
+                    <Glyph fontFamily="FontAwesome" icon="SEND" fontSize="14" />
                 </graphic>
                 <userData>
                     <Function fx:constant="SEND"/>
                 </userData>
             </ToggleButton>
-            <ToggleButton accessibleRole="RADIO_BUTTON" VBox.vgrow="ALWAYS" text="Receive" contentDisplay="TOP" styleClass="list-item" maxHeight="Infinity" toggleGroup="$walletMenu">
+            <ToggleButton accessibleRole="RADIO_BUTTON" text="Receive" contentDisplay="LEFT" styleClass="nav-pill" toggleGroup="$walletMenu">
                 <graphic>
-                    <Glyph fontFamily="FontAwesome" icon="ARROW_DOWN" fontSize="20" />
+                    <Glyph fontFamily="FontAwesome" icon="ARROW_DOWN" fontSize="14" />
                 </graphic>
                 <userData>
                     <Function fx:constant="RECEIVE"/>
                 </userData>
             </ToggleButton>
-            <ToggleButton accessibleRole="RADIO_BUTTON" VBox.vgrow="ALWAYS" text="Deposit to&#10;Sidechain" textAlignment="CENTER" contentDisplay="TOP" styleClass="list-item" maxHeight="Infinity" toggleGroup="$walletMenu">
+            <ToggleButton accessibleRole="RADIO_BUTTON" text="Deposit to Sidechain" contentDisplay="LEFT" styleClass="nav-pill" toggleGroup="$walletMenu">
                 <graphic>
-                    <Glyph fontFamily="FontAwesome" icon="SIGN_IN" fontSize="20" />
+                    <Glyph fontFamily="FontAwesome" icon="SIGN_IN" fontSize="14" />
                 </graphic>
                 <userData>
                     <Function fx:constant="DEPOSIT"/>
                 </userData>
             </ToggleButton>
-            <ToggleButton accessibleRole="RADIO_BUTTON" VBox.vgrow="ALWAYS" text="Withdrawal&#10;Bundles" textAlignment="CENTER" contentDisplay="TOP" styleClass="list-item" maxHeight="Infinity" toggleGroup="$walletMenu">
+            <ToggleButton accessibleRole="RADIO_BUTTON" text="Withdrawal Bundles" contentDisplay="LEFT" styleClass="nav-pill" toggleGroup="$walletMenu">
                 <graphic>
-                    <Glyph fontFamily="FontAwesome" icon="CUBES" fontSize="20" />
+                    <Glyph fontFamily="FontAwesome" icon="CUBES" fontSize="14" />
                 </graphic>
                 <userData>
                     <Function fx:constant="WITHDRAWALS"/>
                 </userData>
             </ToggleButton>
-            <ToggleButton accessibleRole="RADIO_BUTTON" VBox.vgrow="ALWAYS" text="Addresses" contentDisplay="TOP" styleClass="list-item" maxHeight="Infinity" toggleGroup="$walletMenu">
+            <ToggleButton accessibleRole="RADIO_BUTTON" text="Addresses" contentDisplay="LEFT" styleClass="nav-pill" toggleGroup="$walletMenu">
                 <graphic>
-                    <Glyph fontFamily="FontAwesome" icon="TH_LIST" fontSize="20" />
+                    <Glyph fontFamily="FontAwesome" icon="TH_LIST" fontSize="14" />
                 </graphic>
                 <userData>
                     <Function fx:constant="ADDRESSES"/>
                 </userData>
             </ToggleButton>
-            <ToggleButton accessibleRole="RADIO_BUTTON" VBox.vgrow="ALWAYS" text="UTXOs" contentDisplay="TOP" styleClass="list-item" maxHeight="Infinity" toggleGroup="$walletMenu">
+            <ToggleButton accessibleRole="RADIO_BUTTON" text="UTXOs" contentDisplay="LEFT" styleClass="nav-pill" toggleGroup="$walletMenu">
                 <graphic>
-                    <Glyph fontFamily="Font Awesome 5 Free Solid" icon="COINS" fontSize="20" />
+                    <Glyph fontFamily="Font Awesome 5 Free Solid" icon="COINS" fontSize="14" />
                 </graphic>
                 <userData>
                     <Function fx:constant="UTXOS"/>
                 </userData>
             </ToggleButton>
-            <ToggleButton accessibleRole="RADIO_BUTTON" VBox.vgrow="ALWAYS" text="Settings" contentDisplay="TOP" styleClass="list-item" maxHeight="Infinity" toggleGroup="$walletMenu">
+            <ToggleButton accessibleRole="RADIO_BUTTON" text="Settings" contentDisplay="LEFT" styleClass="nav-pill" toggleGroup="$walletMenu">
                 <graphic>
-                    <Glyph fontFamily="FontAwesome" icon="COG" fontSize="20" />
+                    <Glyph fontFamily="FontAwesome" icon="COG" fontSize="14" />
                 </graphic>
                 <userData>
                     <Function fx:constant="SETTINGS"/>
                 </userData>
             </ToggleButton>
-        </VBox>
-    </left>
+        </FlowPane>
+    </top>
     <center>
         <StackPane fx:id="walletPane" styleClass="wallet-pane">
 

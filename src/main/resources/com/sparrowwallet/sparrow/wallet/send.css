@@ -1,3 +1,4 @@
+/* Modified from the original for eCash Nest, 2026. See NOTICE. */
 .title-form .fieldset {
     -fx-padding: 0 0 0 0;
 }
@@ -76,7 +77,7 @@
 
 #transactionDiagram .input-label, #transactionDiagram .recipient-label, #transactionDiagram .change-label, #transactionDiagram .fee-tooltip, #transactionDiagram .transaction-tooltip {
     -fx-font-size: 13px;
-    -fx-font-family: 'Fragment Mono Regular';
+    -fx-font-family: 'Inconsolata';
 }
 
 #transactionDiagram .fee-warning-icon {

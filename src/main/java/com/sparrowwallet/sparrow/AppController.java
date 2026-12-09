@@ -2856,15 +2856,8 @@ public class AppController implements Initializable {
             scenes.add(searchWalletDialog.getDialogPane().getScene());
         }
 
-        String darkCss = getClass().getResource("darktheme.css").toExternalForm();
         for(Scene scene : scenes) {
-            if(event.getTheme() == Theme.DARK) {
-                if(!scene.getStylesheets().contains(darkCss)) {
-                    scene.getStylesheets().add(darkCss);
-                }
-            } else {
-                scene.getStylesheets().remove(darkCss);
-            }
+            AppServices.applyTheme(scene.getStylesheets(), event.getTheme() == Theme.DARK);
         }
 
         for(Tab tab : tabs.getTabs()) {

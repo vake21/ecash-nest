@@ -1,3 +1,4 @@
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow;
 
 import com.sparrowwallet.sparrow.control.DialogImage;
@@ -20,14 +21,7 @@ public class AboutController {
     }
 
     public void refreshTheme() {
-        String darkCss = AppServices.class.getResource("darktheme.css").toExternalForm();
-        if(AppServices.isDarkTheme()) {
-            if(!stage.getScene().getStylesheets().contains(darkCss)) {
-                stage.getScene().getStylesheets().add(darkCss);
-            }
-        } else {
-            stage.getScene().getStylesheets().remove(darkCss);
-        }
+        AppServices.applyTheme(stage.getScene().getStylesheets());
 
         dialogImage.refresh();
     }

@@ -1,0 +1,68 @@
+/* eCash Nest light theme (2026-12-09): Signer Charcoal's light counterpart. Same shapes and the same eCash gold
+   (see nest.css); off-white ground, white panels, near-black text. Gold used as text is darkened so it stays readable. */
+.root {
+    -nest-bg: #F5F5F3;
+    -nest-chrome: #EAEAE7;
+    -nest-panel: #FFFFFF;
+    -nest-ctl: #E4E4E1;
+    -nest-ctl-hover: #D8D8D4;
+    -nest-line: #DADAD6;
+    -nest-text: #141414;
+    -nest-muted: #5E5E5E;
+    -nest-gold: #E8A84A;
+    -nest-gold-hover: #F0B863;
+    -nest-on-gold: #111111;
+    -nest-heading: #96610F;
+    -nest-link: #96610F;
+    -nest-success: #1E7F3A;
+    -nest-warning: #9A6A00;
+    -nest-error: #C62828;
+
+    -fx-accent: #E8A84A;
+    -fx-focus-color: #C98A2C;
+    -fx-faint-focus-color: #E8A84A40;
+    -fx-base: #E4E4E1;
+    -fx-background: #F5F5F3;
+    -fx-control-inner-background: #FFFFFF;
+    -fx-control-inner-background-alt: #FAFAF8;
+    -fx-text-box-border: #CFCFCA;
+    -fx-default-button: #E8A84A;
+    -fx-selection-bar-non-focused: #E4E4E1;
+    -fx-box-border: #DADAD6;
+}
+
+.label {
+    -fx-text-fill: -nest-text;
+}
+
+.list-cell:even,
+.table-row-cell:even {
+    -fx-control-inner-background: #FFFFFF;
+}
+
+.list-cell:odd,
+.table-row-cell:odd {
+    -fx-control-inner-background: #FAFAF8;
+}
+
+.list-cell:empty,
+.table-row-cell:empty {
+    -fx-background-color: transparent;
+}
+
+.chart .default-color0.chart-series-line {
+    -fx-stroke: rgba(201, 138, 44, 0.8);
+}
+
+.chart .chart-bar {
+    -fx-bar-fill: rgba(232, 168, 74, 0.7);
+}
+
+.toggle-switch:selected .thumb-area {
+    -fx-background-color: linear-gradient(to bottom, derive(-fx-text-box-border, -20%), derive(-fx-text-box-border, -30%)), linear-gradient(to bottom, #F0B863, #E8A84A);
+    -fx-background-insets: 0, 1;
+}
+
+.root .title-area {
+    -fx-border-color: -nest-line;
+}

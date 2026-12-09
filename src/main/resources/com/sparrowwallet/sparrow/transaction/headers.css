@@ -45,7 +45,7 @@
 
 #transactionDiagram .input-label, #transactionDiagram .recipient-label, #transactionDiagram .change-label, #transactionDiagram .fee-tooltip, #transactionDiagram .transaction-tooltip {
     -fx-font-size: 13px;
-    -fx-font-family: 'Fragment Mono Regular';
+    -fx-font-family: 'Inconsolata';
 }
 
 #transactionDiagram .fee-warning-icon {

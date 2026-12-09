@@ -36,7 +36,7 @@
 
 .address-cell, .utxo-row.entry-cell {
     -fx-font-size: 13px;
-    -fx-font-family: 'Fragment Mono Regular';
+    -fx-font-family: 'Inconsolata';
 }
 
 .cell > .hyperlink {
@@ -154,7 +154,7 @@
 
 .address-text-field {
     -fx-font-size: 13px;
-    -fx-font-family: 'Fragment Mono Regular';
+    -fx-font-family: 'Inconsolata';
 }
 
 .unconfirmed-row {
@@ -233,7 +233,7 @@
 }
 
 .deposit-review-address {
-    -fx-font-family: 'Fragment Mono Regular';
+    -fx-font-family: 'Inconsolata';
     -fx-font-size: 1.3em;
 }
 

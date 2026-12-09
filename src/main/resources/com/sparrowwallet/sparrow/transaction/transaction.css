@@ -1,7 +1,8 @@
+/* Modified from the original for eCash Nest, 2026. See NOTICE. */
 #txhex {
     -fx-background-color: -fx-control-inner-background;
     -fx-font-size: 13px;
-    -fx-font-family: 'Fragment Mono Regular';
+    -fx-font-family: 'Inconsolata';
     -fx-padding: 2;
     color-0: #ca1243;
     color-1: #d75f00;

@@ -1,0 +1,317 @@
+/* eCash Nest look, after ECX Signer (2026-12-09): Open Sans, flat rounded controls, a row of page buttons across the top,
+   and eCash gold (black text on gold) for whatever is selected or is the main action of a screen.
+   Shapes and fonts only. The colours come from the theme stylesheet added after this one (darktheme.css or
+   lighttheme.css), which defines the -nest-* colours used here. AppServices.applyTheme() adds both to every window. */
+
+.root {
+    -fx-font-family: "Open Sans";
+    /* Flat controls: Modena's gradients, highlights and borders are turned off, so a button is one solid colour */
+    -fx-body-color: -fx-color;
+    -fx-outer-border: transparent;
+    -fx-inner-border: transparent;
+    -fx-shadow-highlight-color: transparent;
+}
+
+/* Rounded corners, as on the device */
+.root .text-field,
+.root .text-area,
+.root .password-field,
+.root .combo-box-base,
+.root .choice-box,
+.root .button,
+.root .toggle-button,
+.root .menu-button,
+.root .split-menu-button {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+.root .text-area .content {
+    -fx-background-radius: 8;
+}
+
+/* Headings in eCash gold */
+.root .form .fieldset.header .legend,
+.root .title-form .fieldset .legend {
+    -fx-font-size: 1.45em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -nest-heading;
+}
+
+.root .label.brand-title {
+    -fx-text-fill: -nest-heading;
+}
+
+/* The main action of a screen: solid gold with black text */
+.root .button:default,
+.root .button.primary-button {
+    -fx-background-color: -nest-gold;
+    -fx-background-insets: 0;
+    -fx-text-fill: -nest-on-gold;
+    -fx-font-weight: bold;
+}
+
+.root .button:default:hover,
+.root .button.primary-button:hover {
+    -fx-background-color: -nest-gold-hover;
+}
+
+.root .button:default:disabled,
+.root .button.primary-button:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* A selected toggle (fee rate, unit, view choices) looks like the device's pressed button */
+.root .toggle-button:selected {
+    -fx-background-color: -nest-gold;
+    -fx-background-insets: 0;
+    -fx-text-fill: -nest-on-gold;
+}
+
+.root .toggle-button:selected .glyph-font {
+    -fx-text-fill: -nest-on-gold;
+}
+
+/* Wallet page buttons, in a row across the top of the wallet */
+.root .nav-bar {
+    -fx-background-color: -nest-bg;
+    -fx-padding: 10 16 10 16;
+    -fx-hgap: 8;
+    -fx-vgap: 8;
+    -fx-border-color: transparent transparent -nest-line transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.root .nav-bar .nav-pill {
+    -fx-background-color: -nest-ctl;
+    -fx-background-insets: 0;
+    -fx-background-radius: 18;
+    -fx-border-radius: 18;
+    -fx-padding: 7 16 7 14;
+    -fx-graphic-text-gap: 8;
+    -fx-text-fill: -nest-text;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.root .nav-bar .nav-pill .glyph-font {
+    -fx-text-fill: -nest-text;
+}
+
+.root .nav-bar .nav-pill:hover {
+    -fx-background-color: -nest-ctl-hover;
+}
+
+.root .nav-bar .nav-pill:selected {
+    -fx-background-color: -nest-gold;
+    -fx-text-fill: -nest-on-gold;
+}
+
+.root .nav-bar .nav-pill:selected .glyph-font {
+    -fx-text-fill: -nest-on-gold;
+}
+
+.root .nav-bar .nav-pill:disabled {
+    -fx-opacity: 0.45;
+}
+
+.root .wallet-pane {
+    -fx-background-color: -nest-bg;
+}
+
+/* Side menus that stay down the left (Settings dialog): plain rows, the open one in gold */
+.root .list-menu {
+    -fx-background-color: -nest-chrome;
+}
+
+.root .list-item {
+    -fx-background-color: -nest-chrome;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-text-fill: -nest-text;
+    -fx-border-color: transparent;
+}
+
+.root .list-item * {
+    -fx-fill: -nest-text;
+}
+
+.root .list-item .glyph-font {
+    -fx-text-fill: -nest-text;
+}
+
+.root .list-item:hover {
+    -fx-background-color: -nest-ctl;
+}
+
+.root .list-item:selected {
+    -fx-background-color: -nest-gold;
+    -fx-text-fill: -nest-on-gold;
+}
+
+.root .list-item:selected *,
+.root .list-item:selected .glyph-font {
+    -fx-fill: -nest-on-gold;
+    -fx-text-fill: -nest-on-gold;
+}
+
+/* Wallet tabs: the open one sits on a raised tile with a gold underline */
+#tabs > .tab-header-area > .tab-header-background {
+    -fx-background-color: -nest-chrome;
+}
+
+#tabs > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8 8 0 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-padding: 4 12 4 12;
+}
+
+#tabs > .tab-header-area > .headers-region > .tab .tab-label .label,
+#tabs > .tab-header-area > .headers-region > .tab .tab-label {
+    -fx-text-fill: -nest-muted;
+}
+
+#tabs > .tab-header-area > .headers-region > .tab:hover {
+    -fx-background-color: -nest-panel;
+}
+
+#tabs > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: -nest-ctl;
+    -fx-border-color: transparent transparent -nest-gold transparent;
+}
+
+#tabs > .tab-header-area > .headers-region > .tab:selected .tab-label .label,
+#tabs > .tab-header-area > .headers-region > .tab:selected .tab-label {
+    -fx-text-fill: -nest-text;
+}
+
+/* Account tabs inside a wallet (icons down the side) */
+.root .wallet-subtabs > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: -nest-ctl;
+}
+
+.root .wallet-subtabs > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: -nest-gold;
+}
+
+.root .wallet-subtabs > .tab-header-area > .headers-region > .tab:selected .tab-label .label {
+    -fx-text-fill: -nest-on-gold;
+}
+
+/* Tables: a rounded panel with a quiet header */
+.root .tree-table-view,
+.root .table-view {
+    -fx-background-color: -nest-line, -nest-panel;
+    -fx-background-radius: 10;
+    -fx-background-insets: 0, 1;
+    -fx-padding: 1;
+}
+
+.root .tree-table-view .column-header,
+.root .table-view .column-header,
+.root .tree-table-view .column-header-background,
+.root .table-view .column-header-background,
+.root .tree-table-view .filler,
+.root .table-view .filler {
+    -fx-background-color: -nest-panel;
+    -fx-border-color: transparent;
+    -fx-size: 32;
+}
+
+.root .tree-table-view .column-header-background,
+.root .table-view .column-header-background {
+    -fx-background-radius: 10 10 0 0;
+    -fx-border-color: transparent transparent -nest-line transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.root .tree-table-view .column-header .label,
+.root .table-view .column-header .label {
+    -fx-text-fill: -nest-muted;
+    -fx-font-weight: bold;
+}
+
+.root .tree-table-row-cell,
+.root .table-row-cell {
+    -fx-cell-size: 32;
+    -fx-border-color: transparent;
+}
+
+.root .tree-table-row-cell .tree-table-cell,
+.root .table-row-cell .table-cell {
+    -fx-border-color: transparent;
+}
+
+/* Status bar along the bottom */
+.root .status-bar {
+    -fx-background-color: -nest-line, -nest-chrome;
+    -fx-background-insets: 0, 1 0 0 0;
+}
+
+/* Links and status colours */
+.root .hyperlink,
+.root .hyperlink:visited,
+.root .placeholder .hyperlink,
+.root .version-hyperlink,
+.root .status-bar .status-label .hyperlink {
+    -fx-text-fill: -nest-link;
+}
+
+.root .success,
+.root .label.sidechain-free {
+    -fx-text-fill: -nest-success;
+}
+
+.root .failure,
+.root .failure.hyperlink:visited {
+    -fx-text-fill: -nest-error;
+}
+
+.root .label.sidechain-busy {
+    -fx-text-fill: -nest-warning;
+}
+
+.root .label.sidechain-blocked {
+    -fx-text-fill: -nest-muted;
+}
+
+/* Sidechains beside the deposit form: rounded rows, the chosen one framed in gold */
+.root .sidechain-row {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-border-width: 2;
+    -fx-border-color: transparent;
+}
+
+.root .sidechain-row-selected {
+    -fx-background-color: -nest-ctl;
+    -fx-border-color: -nest-gold;
+}
+
+.root .label.deposit-review-note,
+.root .deposit-review-address-middle {
+    -fx-text-fill: -nest-muted;
+    -fx-fill: -nest-muted;
+}
+
+/* Read-only values and in-cell buttons keep their plain look */
+.root .copyable-label,
+.root .copyable-label:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.root .entry-cell .button,
+.root .entry-cell .button:hover {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.root .separator *.line {
+    -fx-border-color: -nest-line;
+    -fx-background-color: -nest-line;
+}

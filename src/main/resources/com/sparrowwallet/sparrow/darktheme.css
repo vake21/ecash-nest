@@ -1,18 +1,38 @@
 /* Modified from the original for eCash Nest, 2026. See NOTICE. */
 .root {
-    -fx-accent: #2c6e49;
-    -fx-focus-color: -fx-accent;
-    -fx-base: #101a15;
-    -fx-background: #0e1a13;
-    -fx-faint-focus-color: #2c6e4933;
-    -fx-control-inner-background: #16261c;
-    -fx-control-inner-background-alt: -fx-control-inner-background ;
-    -fx-default-button: #3f9a5f;
-    -fx-box-border: ladder(-fx-color, black 20%, derive(-fx-color,40%) 30%);
+    /* Signer Charcoal: ECX Signer's colours on a softer near-black (see nest.css for the shapes) */
+    -nest-bg: #121212;
+    -nest-chrome: #0A0A0A;
+    -nest-panel: #1D1D1D;
+    -nest-ctl: #2F2F2F;
+    -nest-ctl-hover: #3A3A3A;
+    -nest-line: #2C2C2C;
+    -nest-text: #F2F2F2;
+    -nest-muted: #A3A3A3;
+    -nest-gold: #E8A84A;
+    -nest-gold-hover: #F0B863;
+    -nest-on-gold: #111111;
+    -nest-heading: #E8A84A;
+    -nest-link: #E8A84A;
+    -nest-success: #30D158;
+    -nest-warning: #FFD60A;
+    -nest-error: #FF5A4F;
+
+    -fx-accent: #E8A84A;
+    -fx-focus-color: #E8A84A;
+    -fx-faint-focus-color: #E8A84A33;
+    -fx-base: #2F2F2F;
+    -fx-background: #121212;
+    -fx-control-inner-background: #1D1D1D;
+    -fx-control-inner-background-alt: -fx-control-inner-background;
+    -fx-text-box-border: #3A3A3A;
+    -fx-default-button: #E8A84A;
+    -fx-selection-bar-non-focused: #3A3A3A;
+    -fx-box-border: #2C2C2C;
 }
 
 .label {
-    -fx-text-fill: lightgray;
+    -fx-text-fill: -nest-text;
 }
 
 .text-field, .text-area {
@@ -24,7 +44,7 @@
 }
 
 .separator *.line {
-    -fx-background-color: #24382c;
+    -fx-background-color: -nest-line;
     -fx-border-style: solid;
     -fx-border-width: 1px;
 }
@@ -53,12 +73,12 @@
 
 .list-cell:even,
 .table-row-cell:even{
-    -fx-control-inner-background: #121d17;
+    -fx-control-inner-background: #1A1A1A;
 }
 
 .list-cell:odd,
 .table-row-cell:odd{
-    -fx-control-inner-background: #16241c;
+    -fx-control-inner-background: #1D1D1D;
 }
 
 .list-cell:empty,
@@ -109,11 +129,11 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 }
 
 .chart .default-color0.chart-series-line {
-    -fx-stroke: rgba(122, 158, 134, 0.6);
+    -fx-stroke: rgba(232, 168, 74, 0.7);
 }
 
 .chart .chart-bar {
-    -fx-bar-fill: rgba(122, 158, 134, 0.5);
+    -fx-bar-fill: rgba(232, 168, 74, 0.55);
 }
 
 .root .tab-pane > .tab-header-area > .headers-region > .tab .tab-label .glyph-font.failure {
@@ -126,28 +146,6 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 
 .root .titled-description-pane .status-error .text, .root .titled-description-pane .description-error .text {
     -fx-fill: #e06c75;
-}
-
-.root .list-menu {
-    -fx-background-color: #1f5238;
-}
-
-.root .list-item {
-    -fx-pref-width: 180;
-    -fx-background-color: #1f5238;
-}
-
-.root .list-item:hover {
-    -fx-background-color: linear-gradient(to right, #1f5238, #286443);
-}
-
-.root .list-item:selected {
-    -fx-background-color: linear-gradient(to right, #1f5238, #3b8a5a);
-}
-
-.root .list-item:disabled {
-    -fx-background-color: #3a4a40;
-    -fx-border-color: #3a4a40;
 }
 
 .root .tab-pane > .tab-header-area > .headers-region {
@@ -171,14 +169,6 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 .root #tabs > .tab-header-area > .headers-region > .tab:selected .tab-label,
 .root #tabs > .tab-header-area > .headers-region > .tab:hover .tab-label {
     -fx-text-fill: white;
-}
-
-.root .wallet-subtabs > .tab-header-area > .headers-region > .tab {
-    -fx-background-color: derive(#1f5238, 32%);
-}
-
-.root .wallet-subtabs > .tab-header-area > .headers-region > .tab:selected {
-    -fx-background-color: #1f5238;
 }
 
 #inputsPie .default-color0.chart-pie {
@@ -285,7 +275,7 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 }
 
 .root .success {
-    -fx-text-fill: #98c379;
+    -fx-text-fill: -nest-success;
 }
 
 .root .failure {
@@ -310,7 +300,7 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 }
 
 .root .placeholder .hyperlink {
-    -fx-text-fill: derive(#3f9a5f, 20%);
+    -fx-text-fill: -nest-link;
 }
 
 .root .box-overlay {
@@ -347,11 +337,11 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 }
 
 .root .hyperlink {
-    -fx-text-fill: #6fcf8a;
+    -fx-text-fill: -nest-link;
 }
 
 .root .hyperlink:visited {
-    -fx-text-fill: #6fcf8a;
+    -fx-text-fill: -nest-link;
 }
 
 #grid .spreadsheet-cell.selection {
@@ -367,15 +357,15 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 }
 
 .root .block-confirmed .block-unused {
-    -fx-fill: #3f5548;
+    -fx-fill: #4A4A4A;
 }
 
 .root .block-confirmed .block-top {
-    -fx-fill: #2f4a3a;
+    -fx-fill: #3A3A3A;
 }
 
 .root .block-confirmed .block-left {
-    -fx-fill: #263d30;
+    -fx-fill: #303030;
 }
 
 .root .block-unconfirmed .block-top {
@@ -408,210 +398,15 @@ HorizontalHeaderColumn > TableColumnHeader.column-header.table-column{
 
 
 .toggle-switch:selected .thumb-area {
-    -fx-background-color: linear-gradient(to bottom, derive(-fx-text-box-border, -20%), derive(-fx-text-box-border, -30%)), linear-gradient(to bottom, #4fae70, #3f9a5f);
+    -fx-background-color: linear-gradient(to bottom, derive(-fx-text-box-border, -20%), derive(-fx-text-box-border, -30%)), linear-gradient(to bottom, #F0B863, #E8A84A);
     -fx-background-insets: 0, 1;
 }
 
-.button:default {
-    -fx-text-fill: white;
-}
 
 .root .title-area {
-    -fx-border-color: #2c4536;
+    -fx-border-color: -nest-line;
 }
 
 .root .tab-pane > .tab-header-area > .tab-header-background {
-    -fx-background-color: -fx-outer-border, #142019;
-}
-
-
-/* Gold Trim look (2026-12-06): near-black sidebar with a gold marker on the open page, gold headings and main
-   buttons, rounded controls and framed tables. Read-only values and in-cell buttons keep their plain look. */
-
-.root {
-    -fx-background: #0d1711;
-}
-
-.root .list-menu,
-.root .list-item {
-    -fx-background-color: #0a120d;
-    -fx-border-color: transparent #1d3326 transparent transparent;
-    -fx-border-width: 0 1 0 0;
-}
-
-.root .list-item {
-    -fx-text-fill: #9fb3a6;
-}
-
-.root .list-item * {
-    -fx-fill: #9fb3a6;
-}
-
-.root .list-item:hover {
-    -fx-background-color: #122019;
-}
-
-.root .list-item:selected {
-    -fx-background-color: linear-gradient(to right, #1b3426, #122019);
-    -fx-border-color: transparent #1d3326 transparent #e8a84a;
-    -fx-border-width: 0 1 0 4;
-    -fx-text-fill: #f2c47a;
-}
-
-.root .list-item:selected * {
-    -fx-fill: #e8a84a;
-}
-
-.root .form .fieldset.header .legend,
-.root .title-form .fieldset .legend {
-    -fx-font-size: 1.45em;
-    -fx-font-weight: bold;
-    -fx-text-fill: #e8a84a;
-}
-
-.root .text-field,
-.root .text-area,
-.root .combo-box-base,
-.root .choice-box,
-.root .button,
-.root .toggle-button,
-.root .menu-button,
-.root .split-menu-button {
-    -fx-background-radius: 6;
-    -fx-border-radius: 6;
-}
-
-.root .text-field,
-.root .combo-box-base {
-    -fx-background-color: #24402f, #142219;
-    -fx-background-insets: 0, 1;
-}
-
-.root .text-field:focused,
-.root .combo-box-base:focused {
-    -fx-background-color: #e8a84a, #142219;
-}
-
-.root .button:default {
-    -fx-base: #e8a84a;
-    -fx-background-color: #e8a84a;
-    -fx-text-fill: #1b1306;
-    -fx-font-weight: bold;
-}
-
-/* The main action of a screen that is not its default button (e.g. Create Deposit) looks the same */
-.root .button.primary-button {
-    -fx-background-color: #e8a84a;
-    -fx-text-fill: #1b1306;
-    -fx-font-weight: bold;
-    -fx-background-radius: 6;
-}
-
-.root .button.primary-button:hover {
-    -fx-background-color: #f2bb63;
-}
-
-.root .button.primary-button:disabled {
-    -fx-background-color: #7a6238;
-    -fx-text-fill: #2a1f0c;
-    -fx-opacity: 0.6;
-}
-
-.root .button:default:hover {
-    -fx-background-color: #f2bb63;
-}
-
-.root .tree-table-view,
-.root .table-view {
-    -fx-background-color: #24402f, #101b15;
-    -fx-background-radius: 8;
-    -fx-background-insets: 0, 1;
-    -fx-padding: 1;
-}
-
-.root .tree-table-view .column-header,
-.root .table-view .column-header,
-.root .tree-table-view .column-header-background,
-.root .table-view .column-header-background,
-.root .tree-table-view .filler,
-.root .table-view .filler {
-    -fx-background-color: #15261c;
-    -fx-border-color: transparent;
-    -fx-size: 32;
-}
-
-.root .tree-table-view .column-header .label,
-.root .table-view .column-header .label {
-    -fx-text-fill: #c9a061;
-    -fx-font-weight: bold;
-}
-
-.root .tree-table-row-cell,
-.root .table-row-cell {
-    -fx-cell-size: 30;
-    -fx-border-color: transparent;
-}
-
-.root .tree-table-row-cell .tree-table-cell,
-.root .table-row-cell .table-cell {
-    -fx-border-color: transparent;
-}
-
-.root .tree-table-row-cell:selected,
-.root .table-row-cell:selected {
-    -fx-background-color: #2a4a36;
-}
-
-/* Wallet tabs: the open one is bright green with a gold underline; the others are dim */
-#tabs > .tab-header-area > .headers-region > .tab {
-    -fx-background-color: #14231a;
-    -fx-background-radius: 8 8 0 0;
-    -fx-border-color: #1f3328;
-    -fx-border-width: 1 1 0 1;
-    -fx-border-radius: 8 8 0 0;
-}
-
-#tabs > .tab-header-area > .headers-region > .tab .tab-label .label,
-#tabs > .tab-header-area > .headers-region > .tab .tab-label {
-    -fx-text-fill: #8fa397;
-}
-
-#tabs > .tab-header-area > .headers-region > .tab:hover {
-    -fx-background-color: #1c3125;
-}
-
-#tabs > .tab-header-area > .headers-region > .tab:selected {
-    -fx-background-color: linear-gradient(to bottom, #4a9e6a, #2c6e49);
-    -fx-border-color: #5cb07c #5cb07c #e8a84a #5cb07c;
-    -fx-border-width: 1 1 3 1;
-    -fx-background-radius: 8 8 0 0;
-    -fx-border-radius: 8 8 0 0;
-}
-
-#tabs > .tab-header-area > .headers-region > .tab:selected .tab-label .label,
-#tabs > .tab-header-area > .headers-region > .tab:selected .tab-label {
-    -fx-text-fill: white;
-}
-
-#tabs > .tab-header-area > .tab-header-background {
-    -fx-background-color: #0a120d;
-}
-
-.root .copyable-label,
-.root .copyable-label:focused {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-    -fx-padding: 0;
-}
-
-.root .entry-cell .button,
-.root .entry-cell .button:hover {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-}
-
-.root .button:default:disabled {
-    -fx-background-color: #7a6238;
-    -fx-text-fill: #2a1f0c;
-    -fx-opacity: 0.6;
+    -fx-background-color: -nest-chrome;
 }
