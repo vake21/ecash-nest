@@ -30,6 +30,8 @@ import java.net.URL;
 public class ECXSignerImportDialog extends Dialog<Keystore> {
     private static final Logger log = LoggerFactory.getLogger(ECXSignerImportDialog.class);
 
+    private static final double CARD_WIDTH = 280;
+
     private final ECXSignerImportPane importPane;
     private final Label errorLabel = new Label();
 
@@ -72,21 +74,22 @@ public class ECXSignerImportDialog extends Dialog<Keystore> {
         HBox.setHgrow(sdCard, Priority.ALWAYS);
         qrCard.setMaxWidth(Double.MAX_VALUE);
         sdCard.setMaxWidth(Double.MAX_VALUE);
-        qrCard.setPrefWidth(1);
-        sdCard.setPrefWidth(1);
+        //A fixed starting width, so the wrapped instructions are measured at their real width rather than very narrow
+        qrCard.setPrefWidth(CARD_WIDTH);
+        sdCard.setPrefWidth(CARD_WIDTH);
 
         errorLabel.getStyleClass().add("ecx-error");
         errorLabel.setWrapText(true);
         errorLabel.managedProperty().bind(errorLabel.visibleProperty());
         errorLabel.setVisible(false);
 
-        VBox content = new VBox(20, header, cards, errorLabel, importPane);
+        VBox content = new VBox(16, header, cards, errorLabel, importPane);
         content.getStyleClass().add("ecx-content");
         dialogPane.setContent(content);
 
         final ButtonType cancelButtonType = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
         dialogPane.getButtonTypes().add(cancelButtonType);
-        dialogPane.setPrefWidth(660);
+        setResizable(true);
         AppServices.moveToActiveWindowScreen(this);
 
         //A successful import sets the result directly (see keystoreImported); Cancel gives none
@@ -102,7 +105,6 @@ public class ECXSignerImportDialog extends Dialog<Keystore> {
         Label textLabel = new Label(text);
         textLabel.getStyleClass().add("ecx-card-text");
         textLabel.setWrapText(true);
-        textLabel.setMinHeight(Region.USE_PREF_SIZE);
 
         Button button = new Button(buttonText);
         button.getStyleClass().add("primary-button");
@@ -114,7 +116,7 @@ public class ECXSignerImportDialog extends Dialog<Keystore> {
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
-        VBox card = new VBox(10, glyph, headingLabel, textLabel, spacer, button);
+        VBox card = new VBox(8, glyph, headingLabel, textLabel, spacer, button);
         card.getStyleClass().add("ecx-card");
         return card;
     }
