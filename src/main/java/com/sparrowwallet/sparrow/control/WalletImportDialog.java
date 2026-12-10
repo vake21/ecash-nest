@@ -1,3 +1,4 @@
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.control;
 
 import com.google.common.eventbus.Subscribe;
@@ -53,7 +54,7 @@ public class WalletImportDialog extends Dialog<List<Wallet>> {
         AnchorPane.setRightAnchor(scrollPane, 0.0);
 
         importAccordion = new Accordion();
-        List<KeystoreFileImport> keystoreImporters = List.of(new ColdcardSinglesig(), new CoboVaultSinglesig(), new Jade(), new KeystoneSinglesig(), new PassportSinglesig(),
+        List<KeystoreFileImport> keystoreImporters = List.of(new ECXSigner(), new ColdcardSinglesig(), new CoboVaultSinglesig(), new Jade(), new KeystoneSinglesig(), new PassportSinglesig(),
                 new GordianSeedTool(), new SeedSigner(), new SpecterDIY(), new Krux(), new AirGapVault(), new Samourai(), new KeycardShellSinglesig(), new EraSinglesig());
         for(KeystoreFileImport importer : keystoreImporters) {
             if(!importer.isDeprecated() || Config.get().isShowDeprecatedImportExport()) {
