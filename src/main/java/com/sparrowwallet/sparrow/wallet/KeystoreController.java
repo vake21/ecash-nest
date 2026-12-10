@@ -1,3 +1,4 @@
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.wallet;
 
 import com.google.common.eventbus.Subscribe;
@@ -57,6 +58,10 @@ public class KeystoreController extends WalletFormController implements Initiali
 
     @FXML
     private ToggleGroup keystoreSourceToggleGroup;
+
+    //eCash Nest: a dedicated choice for ECX Signer, which opens the airgapped import with only ECX Signer listed
+    @FXML
+    private ToggleButton ecxSignerButton;
 
     @FXML
     private Label type;
@@ -127,6 +132,16 @@ public class KeystoreController extends WalletFormController implements Initiali
         EventManager.get().register(this);
         AppServices.moveFocusOnTab(xpub);
         AppServices.moveFocusOnTab(spScan);
+
+        //The ECX Signer choice shows the device's logo (gold, so it reads on both themes)
+        try {
+            URL logo = AppServices.class.getResource("/image/walletmodel/ecxsigner-button.svg");
+            if(logo != null) {
+                ecxSignerButton.setGraphic(org.girod.javafx.svgimage.SVGLoader.load(logo));
+            }
+        } catch(Exception e) {
+            log.error("Could not load the ECX Signer logo", e);
+        }
     }
 
     public void setKeystore(WalletForm walletForm, Keystore keystore) {
@@ -308,7 +323,9 @@ public class KeystoreController extends WalletFormController implements Initiali
         keystoreSourceToggleGroup.selectToggle(null);
         ToggleButton sourceButton = (ToggleButton)event.getSource();
         KeystoreSource keystoreSource = (KeystoreSource)sourceButton.getUserData();
-        if(keystoreSource != KeystoreSource.SW_WATCH) {
+        if(sourceButton == ecxSignerButton) {
+            launchImportDialog(keystoreSource, WalletModel.ECX_SIGNER);
+        } else if(keystoreSource != KeystoreSource.SW_WATCH) {
             launchImportDialog(keystoreSource);
         } else {
             fingerprint.setText(KeyDerivation.DEFAULT_WATCH_ONLY_FINGERPRINT);
@@ -443,6 +460,10 @@ public class KeystoreController extends WalletFormController implements Initiali
     }
 
     private void launchImportDialog(KeystoreSource initialSource) {
+        launchImportDialog(initialSource, null);
+    }
+
+    private void launchImportDialog(KeystoreSource initialSource, WalletModel onlyModel) {
         boolean restrictImport = keystore.getSource() != KeystoreSource.SW_WATCH && keystoreSourceToggleGroup.getToggles().stream().anyMatch(toggle -> ((ToggleButton)toggle).isDisabled());
         KeyDerivation currentDerivation = keystore.getKeyDerivation();
         if((currentDerivation == null || currentDerivation.getDerivation().isEmpty()) && getWalletForm().getWallet().getPolicyType() == PolicyType.SINGLE_SP) {
@@ -450,7 +471,7 @@ public class KeystoreController extends WalletFormController implements Initiali
         }
         WalletModel currentModel = keystore.getWalletModel();
         String currentLabel = keystore.getLabel();
-        KeystoreImportDialog dlg = new KeystoreImportDialog(getWalletForm().getWallet(), initialSource, currentDerivation, currentModel, currentLabel, restrictImport);
+        KeystoreImportDialog dlg = new KeystoreImportDialog(getWalletForm().getWallet(), initialSource, currentDerivation, currentModel, currentLabel, restrictImport, onlyModel);
         dlg.initOwner(selectSourcePane.getScene().getWindow());
         Optional<Keystore> result = dlg.showAndWait();
         if(result.isPresent()) {

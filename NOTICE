@@ -20,6 +20,8 @@ THIRD-PARTY MATERIAL IN THIS REPOSITORY
   Source files derived from other projects keep their own copyright headers (Apache-2.0 or MIT).
 Logos of hardware wallets, explorers, sidechains and other services belong to their owners and are used only to
 identify them (sidechain logos: src/main/resources/image/sidechains/SOURCES.md).
+The ECX Signer logo (src/main/resources/image/walletmodel/ecxsigner*.svg) is the ECX Signer project's own artwork,
+all rights reserved; it is not covered by the Apache-2.0 licence of the code.
 
 LIBRARIES DOWNLOADED BY THE BUILD
 Gradle downloads libraries under their own licences. They are not in this repository, but a packaged application
