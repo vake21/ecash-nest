@@ -15,6 +15,7 @@ import com.sparrowwallet.sparrow.glyphfont.FontAwesome5;
 import com.sparrowwallet.sparrow.glyphfont.FontAwesome5Brands;
 import com.sparrowwallet.sparrow.io.CardApi;
 import com.sparrowwallet.sparrow.io.Storage;
+import com.sparrowwallet.sparrow.keystoreimport.ECXSignerImportDialog;
 import com.sparrowwallet.sparrow.keystoreimport.KeystoreImportDialog;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
@@ -324,7 +325,7 @@ public class KeystoreController extends WalletFormController implements Initiali
         ToggleButton sourceButton = (ToggleButton)event.getSource();
         KeystoreSource keystoreSource = (KeystoreSource)sourceButton.getUserData();
         if(sourceButton == ecxSignerButton) {
-            launchImportDialog(keystoreSource, WalletModel.ECX_SIGNER);
+            launchImportDialog(keystoreSource, true);
         } else if(keystoreSource != KeystoreSource.SW_WATCH) {
             launchImportDialog(keystoreSource);
         } else {
@@ -460,10 +461,10 @@ public class KeystoreController extends WalletFormController implements Initiali
     }
 
     private void launchImportDialog(KeystoreSource initialSource) {
-        launchImportDialog(initialSource, null);
+        launchImportDialog(initialSource, false);
     }
 
-    private void launchImportDialog(KeystoreSource initialSource, WalletModel onlyModel) {
+    private void launchImportDialog(KeystoreSource initialSource, boolean ecxSigner) {
         boolean restrictImport = keystore.getSource() != KeystoreSource.SW_WATCH && keystoreSourceToggleGroup.getToggles().stream().anyMatch(toggle -> ((ToggleButton)toggle).isDisabled());
         KeyDerivation currentDerivation = keystore.getKeyDerivation();
         if((currentDerivation == null || currentDerivation.getDerivation().isEmpty()) && getWalletForm().getWallet().getPolicyType() == PolicyType.SINGLE_SP) {
@@ -471,7 +472,9 @@ public class KeystoreController extends WalletFormController implements Initiali
         }
         WalletModel currentModel = keystore.getWalletModel();
         String currentLabel = keystore.getLabel();
-        KeystoreImportDialog dlg = new KeystoreImportDialog(getWalletForm().getWallet(), initialSource, currentDerivation, currentModel, currentLabel, restrictImport, onlyModel);
+        //eCash Nest: the ECX Signer choice has its own window (scan its QR code, or import its xpub file from a microSD card)
+        Dialog<Keystore> dlg = ecxSigner ? new ECXSignerImportDialog(getWalletForm().getWallet(), restrictImport ? currentDerivation : null) :
+                new KeystoreImportDialog(getWalletForm().getWallet(), initialSource, currentDerivation, currentModel, currentLabel, restrictImport);
         dlg.initOwner(selectSourcePane.getScene().getWindow());
         Optional<Keystore> result = dlg.showAndWait();
         if(result.isPresent()) {

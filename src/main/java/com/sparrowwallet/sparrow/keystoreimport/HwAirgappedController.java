@@ -53,10 +53,5 @@ public class HwAirgappedController extends KeystoreImportDetailController {
         }
 
         importAccordion.getPanes().sort(Comparator.comparing(o -> ((TitledDescriptionPane) o).getTitle()));
-
-        //Only one device on offer (the dedicated ECX Signer choice): open its instructions straight away
-        if(getMasterController().getRequiredModel() != null && importAccordion.getPanes().size() == 1) {
-            importAccordion.setExpandedPane(importAccordion.getPanes().get(0));
-        }
     }
 }

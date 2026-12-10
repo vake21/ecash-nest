@@ -1,3 +1,4 @@
+// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.control;
 
 import com.google.gson.JsonParseException;
@@ -100,7 +101,7 @@ public abstract class FileImportPane extends TitledDescriptionPane {
         }
     }
 
-    private void importFile() {
+    protected void importFile() {
         Stage window = new Stage();
 
         FileChooser fileChooser = new FileChooser();
@@ -151,7 +152,7 @@ public abstract class FileImportPane extends TitledDescriptionPane {
         }
     }
 
-    private void importQR() {
+    protected void importQR() {
         QRScanDialog qrScanDialog = new QRScanDialog();
         qrScanDialog.initOwner(this.getScene().getWindow());
         Optional<QRScanDialog.Result> optionalResult = qrScanDialog.showAndWait();

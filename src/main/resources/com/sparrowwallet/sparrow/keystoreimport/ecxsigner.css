@@ -1,0 +1,40 @@
+/* eCash Nest: the ECX Signer import window */
+.ecx-signer-import .ecx-content {
+    -fx-padding: 22 22 6 22;
+}
+
+.ecx-signer-import .ecx-title {
+    -fx-font-size: 1.6em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -nest-heading;
+}
+
+.ecx-signer-import .ecx-subtitle {
+    -fx-text-fill: -nest-muted;
+}
+
+.ecx-signer-import .ecx-card {
+    -fx-background-color: -nest-panel;
+    -fx-background-radius: 10;
+    -fx-border-color: -nest-line;
+    -fx-border-radius: 10;
+    -fx-padding: 18;
+}
+
+.ecx-signer-import .ecx-card-icon {
+    -fx-text-fill: -nest-gold;
+}
+
+.ecx-signer-import .ecx-card-title {
+    -fx-font-size: 1.15em;
+    -fx-font-weight: bold;
+    -fx-text-fill: -nest-text;
+}
+
+.ecx-signer-import .ecx-card-text {
+    -fx-text-fill: -nest-muted;
+}
+
+.ecx-signer-import .ecx-error {
+    -fx-text-fill: -nest-error;
+}

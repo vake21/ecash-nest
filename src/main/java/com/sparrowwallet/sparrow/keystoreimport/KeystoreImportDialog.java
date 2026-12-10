@@ -1,4 +1,3 @@
-// Modified from the original for eCash Nest, 2026. See NOTICE.
 package com.sparrowwallet.sparrow.keystoreimport;
 
 import com.google.common.eventbus.Subscribe;
@@ -29,13 +28,6 @@ public class KeystoreImportDialog extends Dialog<Keystore> {
     private final String existingLabel;
 
     public KeystoreImportDialog(Wallet wallet, KeystoreSource initialSource, KeyDerivation currentDerivation, WalletModel currentModel, String currentLabel, boolean restrictImport) {
-        this(wallet, initialSource, currentDerivation, currentModel, currentLabel, restrictImport, null);
-    }
-
-    /**
-     * @param onlyModel if not null, only this device is offered (eCash Nest's dedicated ECX Signer choice)
-     */
-    public KeystoreImportDialog(Wallet wallet, KeystoreSource initialSource, KeyDerivation currentDerivation, WalletModel currentModel, String currentLabel, boolean restrictImport, WalletModel onlyModel) {
         EventManager.get().register(this);
         setOnCloseRequest(event -> {
             EventManager.get().unregister(this);
@@ -53,10 +45,7 @@ public class KeystoreImportDialog extends Dialog<Keystore> {
             dialogPane.setContent(Borders.wrap(ksiLoader.load()).emptyBorder().buildAll());
             keystoreImportController = ksiLoader.getController();
             keystoreImportController.initializeView(wallet);
-            if(onlyModel != null) {
-                keystoreImportController.setRequiredModel(onlyModel);
-            }
-            keystoreImportController.selectSource(initialSource, restrictImport || onlyModel != null);
+            keystoreImportController.selectSource(initialSource, restrictImport);
             keystoreImportController.setDefaultDerivation(currentDerivation);
             if(restrictImport) {
                 keystoreImportController.setRequiredDerivation(currentDerivation);
@@ -64,7 +53,7 @@ public class KeystoreImportDialog extends Dialog<Keystore> {
             }
 
             final ButtonType watchOnlyButtonType = new javafx.scene.control.ButtonType(Network.get().getXpubHeader().getDisplayName() + " / Watch Only Wallet", ButtonBar.ButtonData.LEFT);
-            if(!restrictImport && onlyModel == null) {
+            if(!restrictImport) {
                 dialogPane.getButtonTypes().add(watchOnlyButtonType);
             }
             final ButtonType cancelButtonType = new javafx.scene.control.ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
