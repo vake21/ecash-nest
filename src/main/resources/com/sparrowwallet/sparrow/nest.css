@@ -315,3 +315,36 @@
     -fx-border-color: -nest-line;
     -fx-background-color: -nest-line;
 }
+
+/* Charts (Transactions balance chart, UTXOs chart): axes, tick marks, labels and grid lines in the theme's text
+   colours, so they are clearly visible in dark mode as well as light. */
+.root .chart .axis {
+    -fx-tick-label-fill: -nest-text;
+    -fx-tick-label-font-size: 1.0em;
+}
+.root .chart .axis-label {
+    -fx-text-fill: -nest-text;
+}
+.root .chart .axis:bottom {
+    -fx-border-color: -nest-muted transparent transparent transparent;
+    -fx-border-width: 1.5 0 0 0;
+}
+.root .chart .axis:left {
+    -fx-border-color: transparent -nest-muted transparent transparent;
+    -fx-border-width: 0 1.5 0 0;
+}
+.root .chart .axis-tick-mark,
+.root .chart .axis-minor-tick-mark {
+    -fx-fill: null;
+    -fx-stroke: -nest-muted;
+    -fx-stroke-width: 1.5;
+}
+.root .chart .chart-horizontal-grid-lines,
+.root .chart .chart-vertical-grid-lines {
+    -fx-stroke: -nest-grid;
+    -fx-stroke-dash-array: 3 4;
+}
+.root .chart .chart-horizontal-zero-line,
+.root .chart .chart-vertical-zero-line {
+    -fx-stroke: -nest-muted;
+}
