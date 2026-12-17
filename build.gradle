@@ -289,7 +289,8 @@ jlink {
         installerName = "Sparrow"
         appVersion = "${version}"
         skipInstaller = os.macOsX || skipInstallers
-        imageOptions = []
+        //LICENSE, NOTICE and licenses/ go inside the app (Contents/legal on macOS): the GPL-3.0 Tor it contains needs them
+        imageOptions = ['--app-content', 'build/legal']
         installerOptions = ['--file-associations', 'src/main/deploy/psbt.properties', '--file-associations', 'src/main/deploy/txn.properties', '--file-associations', 'src/main/deploy/asc.properties', '--license-file', 'LICENSE']
         if(os.windows) {
             installerOptions.addAll(['--win-per-user-install', '--win-menu', '--win-menu-group', 'Sparrow', '--win-shortcut', '--resource-dir', 'src/main/deploy/package/windows/'])
@@ -319,6 +320,14 @@ jlink {
         }
     }
 }
+
+tasks.register('prepareLegal', Copy) {
+    from('LICENSE')
+    from('NOTICE')
+    from('licenses') { into('licenses') }
+    into(layout.buildDirectory.dir('legal'))
+}
+tasks.jpackageImage.dependsOn('prepareLegal')
 
 if(os.macOsX) {
     tasks.jpackageImage.finalizedBy('patchLauncherUuid')

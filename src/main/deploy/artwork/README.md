@@ -8,4 +8,6 @@ default wallet icons in `src/main/resources/image/`, the single-colour menu-bar 
 `.icns` (needs `iconutil`, so run it on a Mac), Windows `.ico` and Linux icon in `src/main/deploy/package/`.
 "Sparrow" file names are kept so upstream merges stay easy.
 
+The logo is all rights reserved, not covered by the code's licence: see NOTICE.
+
 The earlier painted alligator logo and its script are in git history (commit 92812897).

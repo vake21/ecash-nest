@@ -23,13 +23,40 @@ identify them (sidechain logos: src/main/resources/image/sidechains/SOURCES.md).
 The ECX Signer logo (src/main/resources/image/walletmodel/ecxsigner*.svg) is the ECX Signer project's own artwork,
 all rights reserved; it is not covered by the Apache-2.0 licence of the code.
 
+THE ECASH NEST LOGO
+The eCash Nest logo (a bird's nest holding eCash coins) is Copyright 2026 the eCash Nest contributors, ALL RIGHTS
+RESERVED. It is not covered by the Apache-2.0 licence of the code, nor by the GPL-3.0 that applies to the packaged
+application (below). This covers the artwork and every icon made from it: src/main/deploy/artwork/ (ecash-nest*.png
+and nest.py, which draws it), src/main/resources/image/sparrow*.png and the icons in src/main/deploy/package/
+(macos/sparrow.icns, windows/sparrow.ico, linux/Sparrow.png). Unmodified copies of eCash Nest may be
+redistributed with the logo in place. A modified version or fork must replace the logo and must not present itself as
+eCash Nest.
+
 LIBRARIES DOWNLOADED BY THE BUILD
 Gradle downloads libraries under their own licences. They are not in this repository, but a packaged application
 contains them. Besides Apache, MIT and BSD ones, these include:
-  Tor (resource-exec-tor-gpl, resource-lib-tor-gpl)   GPL-3.0
+  Tor (resource-exec-tor-gpl, resource-lib-tor-gpl)   GPL-3.0 (licenses/GPL-3.0.txt; Tor's own: licenses/Tor-LICENSE.txt)
   JavaFX and the Java runtime                         GPL-2.0 with Classpath Exception
   lanterna, jzbar, argon2-jvm, javacsv                LGPL
   openpdf                                            LGPL-2.1 or MPL-2.0
   logback                                            EPL or LGPL
   h2                                                 MPL-2.0 or EPL-1.0
   jai-imageio-core                                   BSD-3-Clause with a nuclear-use disclaimer
+
+TOR AND THE GPL-3.0: WHAT IT MEANS FOR THE PACKAGED APPLICATION
+eCash Nest's own source code is licensed under Apache-2.0. The packaged application (for example the macOS app)
+also contains Tor 0.4.9.16 built with --enable-gpl, together with the Java code that loads it
+(com.sparrowwallet:resource-exec-tor-gpl and resource-lib-tor-gpl 409.16.0), and these are licensed under the GNU
+General Public License, version 3 (licenses/GPL-3.0.txt). Because that code runs inside the application, the packaged
+application as a whole is distributed under the terms of the GPL-3.0. Apache-2.0 code may be combined this way, and
+each file keeps its own licence: you may still use eCash Nest's own files under Apache-2.0 on their own.
+
+Corresponding source for the packaged application:
+  - eCash Nest, drongo and lark: https://github.com/vake21/ecash-nest at the release's tag (drongo is a submodule).
+  - The Tor resources, with the exact Tor, OpenSSL, libevent, xz and zlib sources they are built from:
+    https://github.com/sparrowwallet/kmp-tor-resource at tag 409.16.0 with its git submodules.
+    A copy of that source is also attached to each eCash Nest release on GitHub
+    (kmp-tor-resource-409.16.0-source.tar.gz), and will stay available there for as long as that release is offered.
+  - Every other library is published with its source on Maven Central or its project's own site.
+The GPL-3.0 gives you no warranty (sections 15 and 16 of licenses/GPL-3.0.txt). Nothing in eCash Nest limits the
+rights the GPL-3.0 gives you.

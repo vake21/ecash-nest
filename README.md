@@ -25,5 +25,7 @@ Requires Java 25. Developed on macOS; other platforms are untested.
 `./gradlew test` runs the tests.
 
 ## License
-Apache License 2.0: see [LICENSE](LICENSE), [NOTICE](NOTICE) and [licenses/](licenses/). Sparrow, drongo and lark are by
+Apache License 2.0: see [LICENSE](LICENSE), [NOTICE](NOTICE) and [licenses/](licenses/). The packaged app also
+contains Tor, which is GPL-3.0, so the app as distributed follows the GPL-3.0 as a whole; NOTICE says where the
+complete source is. The eCash Nest logo is all rights reserved and not covered by either licence (see NOTICE). Sparrow, drongo and lark are by
 Craig Raw and contributors.
