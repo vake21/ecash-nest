@@ -19,7 +19,8 @@ Sidechain data comes from a hosted enforcer (`enforcerUrl` in the config file). 
 
 Releases are on the [Releases page](https://github.com/vake21/ecash-nest/releases): for now, a
 macOS app for Apple silicon. eCash Nest is experimental and the app is not signed by Apple, so the
-first time, right-click it and choose Open. Check the download first. Releases are signed with
+first time macOS blocks it: open System Settings > Privacy & Security, scroll down, and click
+Open Anyway next to eCash Nest. Check the download first. Releases are signed with
 this key ([release-key.asc](release-key.asc)):
 
 ```
