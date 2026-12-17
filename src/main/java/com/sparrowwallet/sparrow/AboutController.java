@@ -16,8 +16,12 @@ public class AboutController {
     @FXML
     private DialogImage dialogImage;
 
+    @FXML
+    private Label basedOn;
+
     public void initializeView() {
         title.setText(SparrowWallet.APP_NAME + " " + SparrowWallet.APP_VERSION + SparrowWallet.APP_VERSION_SUFFIX);
+        basedOn.setText("Based on Sparrow Wallet " + SparrowWallet.SPARROW_VERSION + " by Craig Raw.");
     }
 
     public void refreshTheme() {

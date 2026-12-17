@@ -179,6 +179,8 @@
                 </Menu>
                 <Menu fx:id="helpMenu" mnemonicParsing="false" text="Help">
                     <MenuItem mnemonicParsing="false" text="Show Introduction" onAction="#showIntroduction"/>
+                    <MenuItem mnemonicParsing="false" text="Documentation" onAction="#showDocumentation"/>
+                    <MenuItem mnemonicParsing="false" text="Report a Problem" onAction="#submitBugReport"/>
                     <MenuItem mnemonicParsing="false" text="Show Log File" onAction="#showLogFile"/>
                     <MenuItem styleClass="osxHide" mnemonicParsing="false" text="About eCash Nest" onAction="#showAbout"/>
                 </Menu>

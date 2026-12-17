@@ -21,9 +21,11 @@
             <Label text="eCash Nest is an ECX wallet with the goal of providing greater transparency and usability on the path to full financial self-sovereignty. It attempts to provide all of the detail about your wallet setup, transactions and UTXOs so that you can transact with a full understanding of your money." wrapText="true" />
             <Label text="eCash Nest can operate in both an online and offline mode. In the online mode it connects to an ECX node or Electrum server to display transaction history. In the offline mode it is useful as a transaction editor and as an airgapped multisig coordinator." wrapText="true" />
             <Label text="While it's possible to connect to a public Electrum server, connecting eCash Nest to your ECX node ensures your privacy, while connecting eCash Nest to your private Electrum server ensures wallets load quicker, you have access to a full blockchain explorer, and your public keys are always encrypted on disk." wrapText="true" />
-            <Label text="eCash Nest is a fork of Sparrow Wallet by Craig Raw, used under the Apache License 2.0." wrapText="true" styleClass="content-text" />
+            <Label text="eCash Nest is a fork of Sparrow Wallet by Craig Raw, used under the Apache License 2.0. All credit for Sparrow goes to Craig Raw and its contributors. If eCash Nest is useful to you, please support Sparrow's development." wrapText="true" styleClass="content-text" />
+            <Label fx:id="basedOn" wrapText="true" styleClass="content-text" />
         </VBox>
-        <HBox styleClass="button-area" alignment="BOTTOM_RIGHT" VBox.vgrow="SOMETIMES">
+        <HBox styleClass="button-area" alignment="BOTTOM_RIGHT" spacing="10" VBox.vgrow="SOMETIMES">
+            <Button text="Donate to Sparrow" onAction="#openDonate" />
             <Button text="Close" onAction="#close" />
         </HBox>
     </VBox>
