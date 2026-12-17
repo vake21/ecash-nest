@@ -15,6 +15,23 @@ eCash Nest is not affiliated with or endorsed by Sparrow Wallet; please don't se
 
 Sidechain data comes from a hosted enforcer (`enforcerUrl` in the config file). Wallet data is kept in `~/.ecashnest`.
 
+## Download
+
+Releases are on the [Releases page](https://github.com/vake21/ecash-nest/releases): for now, a
+macOS app for Apple silicon. eCash Nest is experimental and the app is not signed by Apple, so the
+first time, right-click it and choose Open. Check the download first. Releases are signed with
+this key ([release-key.asc](release-key.asc)):
+
+```
+18DC FBE8 E248 B2BE CA80  8A00 0E66 5934 BE29 0047
+```
+
+```bash
+gpg --import release-key.asc                  # once
+gpg --verify SHA256SUMS.asc SHA256SUMS         # must say "Good signature" from that fingerprint
+shasum -a 256 --check --ignore-missing SHA256SUMS   # must say OK for the zip
+```
+
 ## Building
 Requires Java 25. Developed on macOS; other platforms are untested.
 
