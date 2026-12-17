@@ -17,6 +17,7 @@ import com.sparrowwallet.drongo.wallet.*;
 import com.sparrowwallet.hummingbird.UR;
 import com.sparrowwallet.hummingbird.registry.CryptoPSBT;
 import com.sparrowwallet.sparrow.drivechain.DepositLabels;
+import com.sparrowwallet.sparrow.drivechain.LocalNodeHelp;
 import com.sparrowwallet.sparrow.control.*;
 import com.sparrowwallet.sparrow.event.*;
 import com.sparrowwallet.sparrow.glyphfont.FontAwesome5;
@@ -3070,28 +3071,6 @@ public class AppController implements Initializable {
     }
 
     @Subscribe
-    public void versionUpdated(VersionUpdatedEvent event) {
-        Hyperlink versionUpdateLabel = new Hyperlink("eCash Nest " + event.getVersion() + " available");
-        versionUpdateLabel.getStyleClass().add("version-hyperlink");
-        versionUpdateLabel.setOnAction(event1 -> {
-            AppServices.get().getApplication().getHostServices().showDocument("https://www.sparrowwallet.com/download");
-        });
-
-        Hyperlink existingUpdateLabel = null;
-        for(Node node : statusBar.getRightItems()) {
-            if(node instanceof Hyperlink) {
-                existingUpdateLabel = (Hyperlink)node;
-            }
-        }
-
-        if(existingUpdateLabel != null) {
-            statusBar.getRightItems().remove(existingUpdateLabel);
-        }
-
-        statusBar.getRightItems().add(0, versionUpdateLabel);
-    }
-
-    @Subscribe
     public void timedWorker(TimedEvent event) {
         statusBar.setGraphic(null);
         if(event.getTimeMills() == 0) {
@@ -3159,10 +3138,41 @@ public class AppController implements Initializable {
         statusUpdated(new StatusEvent(status, hyperlink));
         serverToggleStopAnimation();
         setTorIcon();
+        explainLocalNodeFailure();
+    }
+
+    //Whether the explanation of a local node that can't be reached has been shown since the last successful connection
+    private boolean localNodeHelpShown;
+
+    /**
+     * When the eCash node is on this computer, says in plain words why it can't be reached, such as BitWindow not running
+     */
+    private void explainLocalNodeFailure() {
+        Thread thread = new Thread(() -> LocalNodeHelp.explainNodeFailure(Config.get()).ifPresent(help -> Platform.runLater(() -> {
+            if(AppServices.isConnected()) {
+                return;
+            }
+            Hyperlink hyperlink = new Hyperlink("Server Settings");
+            hyperlink.setOnAction(this::openServerSettings);
+            //The status bar has room for the first sentence; the rest is in the dialog
+            int end = help.indexOf(". ");
+            statusUpdated(new StatusEvent(CONNECTION_FAILED_PREFIX + (end > 0 ? help.substring(0, end + 1) : help), hyperlink));
+            if(!localNodeHelpShown) {
+                localNodeHelpShown = true;
+                ButtonType settings = new ButtonType("Server Settings", ButtonBar.ButtonData.LEFT);
+                Optional<ButtonType> choice = AppServices.showWarningDialog("Can't reach the eCash node", help, settings, ButtonType.OK);
+                if(choice.isPresent() && choice.get() == settings) {
+                    openServerSettings(null);
+                }
+            }
+        })), "LocalNodeHelp");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     @Subscribe
     public void connection(ConnectionEvent event) {
+        localNodeHelpShown = false;
         String status = "Connected to " + Config.get().getServerDisplayName() + " at height " + event.getBlockHeight();
         statusUpdated(new StatusEvent(status));
         setServerToggleTooltip(event.getBlockHeight());

@@ -155,7 +155,8 @@ public class EnforcerClient {
             } catch(Exception e) {
                 //Every request only reads, so can be repeated
                 if(attempt == 2) {
-                    throw new IOException("Could not reach the enforcer at " + url + ", which is needed to read the state of sidechains.", e);
+                    throw new IOException(LocalNodeHelp.explainEnforcerFailure(url)
+                            .orElse("Could not reach the enforcer at " + url + ", which is needed to read the state of sidechains."), e);
                 }
             }
 
