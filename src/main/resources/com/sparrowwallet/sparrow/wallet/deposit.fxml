@@ -24,6 +24,11 @@
                         <Label fx:id="sidechain" />
                         <Label fx:id="sidechainAvailability" />
                     </Field>
+                    <Field fx:id="coinsField" text="Coins:">
+                        <Label fx:id="coins" />
+                        <Button text="Use Any Coins" onAction="#useAnyCoins" />
+                        <Region HBox.hgrow="ALWAYS" />
+                    </Field>
                     <Field text="Amount:">
                         <TextField fx:id="amount" maxWidth="180" />
                         <Label fx:id="unitLabel" />

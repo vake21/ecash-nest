@@ -5,6 +5,7 @@ import com.csvreader.CsvWriter;
 import com.google.common.eventbus.Subscribe;
 import com.sparrowwallet.drongo.BitcoinUnit;
 import com.sparrowwallet.drongo.OsType;
+import com.sparrowwallet.drongo.policy.PolicyType;
 import com.sparrowwallet.drongo.wallet.*;
 import com.sparrowwallet.sparrow.UnitFormat;
 import com.sparrowwallet.sparrow.AppServices;
@@ -68,6 +69,9 @@ public class UtxosController extends WalletFormController implements Initializab
     private Button sendSelected;
 
     @FXML
+    private Button depositSelected;
+
+    @FXML
     private UtxosChart utxosChart;
 
     @Override
@@ -92,6 +96,11 @@ public class UtxosController extends WalletFormController implements Initializab
         clear.setDisable(true);
         sendSelected.setDisable(true);
         sendSelected.setTooltip(new Tooltip("Send selected UTXOs. Use " + (OsType.getCurrent() == OsType.MACOS ? "Cmd" : "Ctrl") + "+click to select multiple." ));
+        depositSelected.setDisable(true);
+        depositSelected.setTooltip(new Tooltip("Deposit selected UTXOs to a sidechain. Only these coins are used. Use " + (OsType.getCurrent() == OsType.MACOS ? "Cmd" : "Ctrl") + "+click to select multiple."));
+        //Silent payment wallets cannot make deposits
+        depositSelected.managedProperty().bind(depositSelected.visibleProperty());
+        depositSelected.setVisible(getWalletForm().getWallet().getPolicyType() != PolicyType.SINGLE_SP);
 
         utxosTable.getSelectionModel().getSelectedIndices().addListener((ListChangeListener<Integer>) c -> {
             List<Entry> selectedEntries = utxosTable.getSelectionModel().getSelectedCells().stream().filter(tp -> tp.getTreeItem() != null).map(tp -> tp.getTreeItem().getValue()).collect(Collectors.toList());
@@ -119,6 +128,7 @@ public class UtxosController extends WalletFormController implements Initializab
         selectAll.setDisable(utxosTable.getRoot().getChildren().size() == utxosTable.getSelectionModel().getSelectedCells().size());
         clear.setDisable(selectedEntries.isEmpty());
         sendSelected.setDisable(selectedEntries.isEmpty());
+        depositSelected.setDisable(selectedEntries.isEmpty());
 
         long selectedTotal = selectedEntries.stream().mapToLong(Entry::getValue).sum();
         if(selectedTotal > 0) {
@@ -157,6 +167,13 @@ public class UtxosController extends WalletFormController implements Initializab
         final List<BlockTransactionHashIndex> spendingUtxos = utxoEntries.stream().map(HashIndexEntry::getHashIndex).collect(Collectors.toList());
         EventManager.get().post(new SendActionEvent(getWalletForm().getWallet(), spendingUtxos));
         Platform.runLater(() -> EventManager.get().post(new SpendUtxoEvent(getWalletForm().getWallet(), spendingUtxos)));
+    }
+
+    public void depositSelected(ActionEvent event) {
+        final List<BlockTransactionHashIndex> depositUtxos = getSelectedUtxos().stream().map(HashIndexEntry::getHashIndex).collect(Collectors.toList());
+        EventManager.get().post(new FunctionActionEvent(Function.DEPOSIT, getWalletForm().getWallet()));
+        //The Deposit screen is loaded when it is first shown, so give it the coins once it exists
+        Platform.runLater(() -> EventManager.get().post(new DepositUtxosEvent(getWalletForm().getWallet(), depositUtxos)));
     }
 
     private List<UtxoEntry> getSelectedUtxos() {

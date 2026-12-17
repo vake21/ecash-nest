@@ -77,6 +77,12 @@ public class DepositController extends WalletFormController implements Initializ
     private Label sidechainAvailability;
 
     @FXML
+    private Field coinsField;
+
+    @FXML
+    private Label coins;
+
+    @FXML
     private TextField amount;
 
     @FXML
@@ -134,6 +140,8 @@ public class DepositController extends WalletFormController implements Initializ
     }
     //Set while the app itself changes the amount, so only typing turns Max off
     private boolean settingAmount;
+    //The coins chosen on the UTXOs tab with Deposit Selected: when not empty, the deposit spends only these
+    private List<BlockTransactionHashIndex> presetUtxos = List.of();
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -148,6 +156,9 @@ public class DepositController extends WalletFormController implements Initializ
         //The Sidechains list's status line takes no room once the list is shown
         sidechainListStatus.managedProperty().bind(sidechainListStatus.visibleProperty());
         sidechainListStatus.visibleProperty().bind(sidechainListStatus.textProperty().isNotEmpty());
+        //Shown only when coins were chosen on the UTXOs tab
+        coinsField.managedProperty().bind(coinsField.visibleProperty());
+        coinsField.visibleProperty().bind(coins.textProperty().isNotEmpty());
 
         updateUnit(Config.get().getUnitFormat(), Config.get().getBitcoinUnit());
         //The amount stays typeable: typing turns Max off, and Max fills in the most that can be deposited
@@ -403,6 +414,7 @@ public class DepositController extends WalletFormController implements Initializ
         setAmountText("");
         amount.setTextFormatter(new CoinTextFormatter(format, unit));
         unitLabel.setText(unit == BitcoinUnit.BTC ? "ECX" : "sats");
+        showPresetUtxos();
         if(sats != null) {
             setAmountText(unit == BitcoinUnit.BTC ? format.formatBtcValue(sats) : format.formatSatsValue(sats));
         }
@@ -433,10 +445,53 @@ public class DepositController extends WalletFormController implements Initializ
     @FXML
     private void clear(ActionEvent event) {
         address.clear();
+        setPresetUtxos(List.of());
         max.setSelected(false);
         setAmountText("");
         feeRate.setText(getInitialFeeRate());
         update();
+    }
+
+    @FXML
+    private void useAnyCoins(ActionEvent event) {
+        setPresetUtxos(List.of());
+        update();
+    }
+
+    private void setPresetUtxos(List<BlockTransactionHashIndex> utxos) {
+        presetUtxos = List.copyOf(utxos);
+        showPresetUtxos();
+    }
+
+    private void showPresetUtxos() {
+        if(presetUtxos.isEmpty()) {
+            coins.setText("");
+            return;
+        }
+
+        long total = presetUtxos.stream().mapToLong(BlockTransactionHashIndex::getValue).sum();
+        String value = unit == BitcoinUnit.BTC ? format.formatBtcValue(total) + " ECX" : format.formatSatsValue(total) + " sats";
+        coins.setText("Only the " + (presetUtxos.size() == 1 ? "selected coin" : presetUtxos.size() + " selected coins") + " (" + value + ")");
+    }
+
+    /**
+     * Drops chosen coins that are no longer in the wallet, such as ones spent since they were chosen
+     */
+    private void prunePresetUtxos() {
+        if(presetUtxos.isEmpty()) {
+            return;
+        }
+
+        Set<BlockTransactionHashIndex> spendable = getWalletForm().getWallet().getSpendableUtxos().keySet();
+        List<BlockTransactionHashIndex> remaining = presetUtxos.stream()
+                .filter(utxo -> spendable.stream().anyMatch(s -> s.getHash().equals(utxo.getHash()) && s.getIndex() == utxo.getIndex())).toList();
+        if(remaining.size() != presetUtxos.size()) {
+            if(remaining.isEmpty()) {
+                //Never fall back to any coins without being asked: leave Max off so nothing is filled in
+                max.setSelected(false);
+            }
+            setPresetUtxos(remaining);
+        }
     }
 
     /**
@@ -461,10 +516,11 @@ public class DepositController extends WalletFormController implements Initializ
         String message = null;
         try {
             long sats = getMaxDeposit(getWalletForm().getWallet(), depositAddress, rate, AppServices.getMinimumRelayFeeRate(), AppServices.getCurrentBlockHeight(),
-                    Config.get().isGroupByAddress(), Config.get().isIncludeMempoolOutputs());
+                    Config.get().isGroupByAddress(), Config.get().isIncludeMempoolOutputs(), presetUtxos);
             text = unit == BitcoinUnit.BTC ? format.formatBtcValue(sats) : format.formatSatsValue(sats);
         } catch(InsufficientFundsException e) {
-            message = "There is not enough ECX available in this wallet to make a deposit.";
+            message = presetUtxos.isEmpty() ? "There is not enough ECX available in this wallet to make a deposit." :
+                    "The selected coins are not enough to make a deposit.";
         } catch(IllegalArgumentException | IllegalStateException e) {
             log.warn("Could not work out the maximum deposit", e);
             message = e.getMessage();
@@ -639,7 +695,7 @@ public class DepositController extends WalletFormController implements Initializ
 
     private void build(DepositAddress depositAddress, DepositService.SidechainState state, long sats, boolean sendMax, double rate) {
         Wallet wallet = getWalletForm().getWallet();
-        BuildService buildService = new BuildService(wallet, depositAddress, state.treasury().orElse(null), sats, sendMax, rate);
+        BuildService buildService = new BuildService(wallet, depositAddress, state.treasury().orElse(null), sats, sendMax, rate, presetUtxos);
         buildService.setOnSucceeded(_ -> {
             WalletTransaction walletTransaction = buildService.getValue();
             setWorking(false, "");
@@ -662,7 +718,9 @@ public class DepositController extends WalletFormController implements Initializ
 
     private void failed(Throwable e) {
         log.error("Could not create deposit", e);
-        setWorking(false, e instanceof InsufficientFundsException ? "There is not enough ECX available in this wallet for this deposit and its fee." : e.getMessage());
+        String insufficient = presetUtxos.isEmpty() ? "There is not enough ECX available in this wallet for this deposit and its fee." :
+                "The selected coins are not enough for this deposit and its fee.";
+        setWorking(false, e instanceof InsufficientFundsException ? insufficient : e.getMessage());
     }
 
     private boolean confirm(DepositAddress depositAddress, DepositService.SidechainState state, WalletTransaction walletTransaction) {
@@ -693,10 +751,22 @@ public class DepositController extends WalletFormController implements Initializ
     @Subscribe
     public void walletHistoryChanged(WalletHistoryChangedEvent event) {
         if(event.getWallet().equals(getWalletForm().getWallet())) {
-            if(max.isSelected()) {
+            boolean hadPreset = !presetUtxos.isEmpty();
+            prunePresetUtxos();
+            if(max.isSelected() || hadPreset) {
                 update();
             }
             refreshPastDeposits();
+        }
+    }
+
+    @Subscribe
+    public void depositUtxos(DepositUtxosEvent event) {
+        if(event.getWallet().equals(getWalletForm().getWallet()) && !event.getUtxos().isEmpty() && !working) {
+            setPresetUtxos(event.getUtxos());
+            //Deposit all of the chosen coins, less the fee, unless an amount is typed in
+            max.setSelected(true);
+            update();
         }
     }
 
@@ -762,14 +832,16 @@ public class DepositController extends WalletFormController implements Initializ
         private final long sats;
         private final boolean sendMax;
         private final double rate;
+        private final List<BlockTransactionHashIndex> presetUtxos;
 
-        public BuildService(Wallet wallet, DepositAddress depositAddress, Treasury treasury, long sats, boolean sendMax, double rate) {
+        public BuildService(Wallet wallet, DepositAddress depositAddress, Treasury treasury, long sats, boolean sendMax, double rate, List<BlockTransactionHashIndex> presetUtxos) {
             this.wallet = wallet;
             this.depositAddress = depositAddress;
             this.treasury = treasury;
             this.sats = sats;
             this.sendMax = sendMax;
             this.rate = rate;
+            this.presetUtxos = presetUtxos;
         }
 
         @Override
@@ -778,7 +850,7 @@ public class DepositController extends WalletFormController implements Initializ
                 @Override
                 protected WalletTransaction call() throws Exception {
                     return createDeposit(wallet, depositAddress, treasury, sats, sendMax, rate, AppServices.getMinimumRelayFeeRate(), AppServices.getCurrentBlockHeight(),
-                            Config.get().isGroupByAddress(), Config.get().isIncludeMempoolOutputs());
+                            Config.get().isGroupByAddress(), Config.get().isIncludeMempoolOutputs(), presetUtxos);
                 }
             };
         }
@@ -789,24 +861,41 @@ public class DepositController extends WalletFormController implements Initializ
      */
     static long getMaxDeposit(Wallet wallet, DepositAddress depositAddress, double rate, double minRelayFeeRate, Integer blockHeight,
                               boolean groupByAddress, boolean includeMempoolOutputs) throws InsufficientFundsException {
+        return getMaxDeposit(wallet, depositAddress, rate, minRelayFeeRate, blockHeight, groupByAddress, includeMempoolOutputs, List.of());
+    }
+
+    static long getMaxDeposit(Wallet wallet, DepositAddress depositAddress, double rate, double minRelayFeeRate, Integer blockHeight,
+                              boolean groupByAddress, boolean includeMempoolOutputs, Collection<BlockTransactionHashIndex> presetUtxos) throws InsufficientFundsException {
         DepositAddress address = depositAddress == null ? new DepositAddress(9, "1".repeat(28)) : depositAddress;
         Transaction transaction = new Transaction();
         transaction.addInput(Sha256Hash.ZERO_HASH, 0, new Script(new byte[0]));
         transaction.addOutput(1, Drivechain.getTreasuryScript(address.slot()));
         Treasury treasury = new Treasury(address.slot(), transaction, 0);
-        return createDeposit(wallet, address, treasury, MIN_DEPOSIT, true, rate, minRelayFeeRate, blockHeight, groupByAddress, includeMempoolOutputs)
+        return createDeposit(wallet, address, treasury, MIN_DEPOSIT, true, rate, minRelayFeeRate, blockHeight, groupByAddress, includeMempoolOutputs, presetUtxos)
                 .getPayments().getFirst().getAmount();
     }
 
     static WalletTransaction createDeposit(Wallet wallet, DepositAddress depositAddress, Treasury treasury, long sats, boolean sendMax, double rate, double minRelayFeeRate,
                                            Integer blockHeight, boolean groupByAddress, boolean includeMempoolOutputs) throws InsufficientFundsException {
+        return createDeposit(wallet, depositAddress, treasury, sats, sendMax, rate, minRelayFeeRate, blockHeight, groupByAddress, includeMempoolOutputs, List.of());
+    }
+
+    /**
+     * @param presetUtxos when not empty, the deposit spends exactly these coins (any not needed for the amount come back as change), as Send does with Send Selected
+     */
+    static WalletTransaction createDeposit(Wallet wallet, DepositAddress depositAddress, Treasury treasury, long sats, boolean sendMax, double rate, double minRelayFeeRate,
+                                           Integer blockHeight, boolean groupByAddress, boolean includeMempoolOutputs,
+                                           Collection<BlockTransactionHashIndex> presetUtxos) throws InsufficientFundsException {
         if(wallet.getPolicyType() == PolicyType.SINGLE_SP) {
             throw new IllegalArgumentException("Silent payment wallets cannot make deposits.");
         }
 
         DepositPayment payment = new DepositPayment(depositAddress, treasury, sats, sendMax);
         List<UtxoSelector> selectors;
-        if(sendMax) {
+        if(presetUtxos != null && !presetUtxos.isEmpty()) {
+            //requireAll: if any chosen coin is no longer spendable, fail rather than quietly deposit from fewer coins
+            selectors = List.of(new PresetUtxoSelector(presetUtxos, false, true));
+        } else if(sendMax) {
             selectors = List.of(new MaxUtxoSelector());
         } else {
             long noInputsFee = wallet.getNoInputsFee(List.of(payment), rate) + (long)Math.ceil(rate * ((treasury == null ? 0 : TREASURY_INPUT_VBYTES) + OP_RETURN_OVERHEAD_VBYTES + depositAddress.getPayload().length));
