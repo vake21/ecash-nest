@@ -72,9 +72,9 @@
                         <HBox styleClass="utxos-buttons-box" spacing="20" alignment="BOTTOM_RIGHT">
                             <Button fx:id="selectAll" text="Select All" onAction="#selectAll"/>
                             <Button fx:id="clear" text="Clear" onAction="#clear"/>
-                            <Button fx:id="depositSelected" text="Deposit Selected" graphicTextGap="5" onAction="#depositSelected">
+                            <Button fx:id="depositSelected" text="Deposit Selected to Sidechain" graphicTextGap="5" onAction="#depositSelected">
                                 <graphic>
-                                    <Glyph fontFamily="Font Awesome 5 Free Solid" icon="ARROW_DOWN" fontSize="12" />
+                                    <Glyph fontFamily="FontAwesome" icon="SIGN_IN" fontSize="12" />
                                 </graphic>
                             </Button>
                             <Button fx:id="sendSelected" text="Send Selected" graphicTextGap="5" onAction="#sendSelected">
