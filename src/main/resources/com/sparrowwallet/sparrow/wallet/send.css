@@ -272,3 +272,9 @@
     VSIZE2000-2200_COLOR: #ae005b;
 }
 
+
+/* eCash Nest: the scrolling Send form keeps the page's own background */
+.send-scroll, .send-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
