@@ -22,7 +22,7 @@ def headless = "true".equals(System.getProperty("java.awt.headless"))
 def skipInstallers = "true".equals(findProperty("skipInstallers"))
 
 group = 'com.sparrowwallet'
-version = '0.1.2'
+version = '0.1.3'
 
 repositories {
     mavenCentral()

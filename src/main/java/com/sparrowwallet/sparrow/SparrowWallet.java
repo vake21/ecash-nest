@@ -24,7 +24,7 @@ public class SparrowWallet {
     public static final String APP_ID = "ecashnest";
     public static final String APP_NAME = "eCash Nest";
     public static final String APP_DIR = "eCashNest";
-    public static final String APP_VERSION = "0.1.2";
+    public static final String APP_VERSION = "0.1.3";
     //The Sparrow Wallet release eCash Nest is built from
     public static final String SPARROW_VERSION = "2.5.7";
     public static final String APP_VERSION_SUFFIX = "";

@@ -1,6 +1,7 @@
 package com.sparrowwallet.sparrow.wallet;
 
 import com.google.common.eventbus.Subscribe;
+import com.sparrowwallet.drongo.EcxParams;
 import com.sparrowwallet.drongo.KeyPurpose;
 import com.sparrowwallet.drongo.protocol.HashIndex;
 import com.sparrowwallet.drongo.protocol.TransactionInput;
@@ -100,7 +101,14 @@ public class TransactionEntry extends Entry implements Comparable<TransactionEnt
     }
 
     public boolean isFullyConfirming() {
-        return getConfirmations() < BlockTransactionHash.BLOCKS_TO_FULLY_CONFIRM;
+        return getConfirmations() < getFullConfirmations();
+    }
+
+    /**
+     * @return the confirmations after which they are no longer counted: a coinbase is counted until it can be spent
+     */
+    public int getFullConfirmations() {
+        return isCoinbase() ? EcxParams.getCoinbaseMaturity(blockTransaction.getHeight()) : BlockTransactionHash.BLOCKS_TO_FULLY_CONFIRM;
     }
 
     public int calculateConfirmations() {
