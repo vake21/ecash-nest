@@ -13,7 +13,9 @@ import java.util.Set;
 
 public class WithdrawalBundleTest {
     private static final Sidechain THUNDER = new Sidechain(9, "Thunder");
-    private static final String M6ID = "906a8f629f80d5b137f59dea7d916b0be201449349cb12841f72766e9a7f64c6";
+    //A real Thunder bundle, as stored in block 983,348 and as shown
+    private static final String STORED_M6ID = "906a8f629f80d5b137f59dea7d916b0be201449349cb12841f72766e9a7f64c6";
+    private static final String M6ID = "c6647f9a6e76721f8412cb49934401e20b6b917dea9df537b1d5809f628f6a90";
     private static final WithdrawalBundle.Rules RULES = new WithdrawalBundle.Rules(6048, 12096);
 
     private static WithdrawalBundle pending(int votes) {
@@ -35,8 +37,8 @@ public class WithdrawalBundleTest {
     @Test
     public void parsesPending() throws Exception {
         Assertions.assertEquals(List.of(pending(1445)), EnforcerClient.parsePendingBundles(THUNDER, Map.of("proposals",
-                List.of(Map.of("m6id", Map.of("hex", M6ID), "voteCount", 1445, "proposalHeight", 100000)))));
-        Assertions.assertEquals(0, EnforcerClient.parsePendingBundles(THUNDER, Map.of("proposals", List.of(Map.of("m6id", Map.of("hex", M6ID), "proposalHeight", 1)))).getFirst().votes());
+                List.of(Map.of("m6id", Map.of("hex", STORED_M6ID), "voteCount", 1445, "proposalHeight", 100000)))));
+        Assertions.assertEquals(0, EnforcerClient.parsePendingBundles(THUNDER, Map.of("proposals", List.of(Map.of("m6id", Map.of("hex", STORED_M6ID), "proposalHeight", 1)))).getFirst().votes());
         Assertions.assertTrue(EnforcerClient.parsePendingBundles(THUNDER, Map.of()).isEmpty());
         Assertions.assertThrows(IOException.class, () -> EnforcerClient.parsePendingBundles(THUNDER, Map.of("proposals", List.of(Map.of("m6id", Map.of("hex", "00"))))));
     }
@@ -57,6 +59,7 @@ public class WithdrawalBundleTest {
                 block(8, event(Map.of("succeeded", Map.of("transaction", Map.of("hex", Utils.bytesToHex(payout.bitcoinSerialize()))))))
         )));
         Assertions.assertEquals(List.of(WithdrawalBundle.State.FAILED, WithdrawalBundle.State.PAID), bundles.stream().map(WithdrawalBundle::state).toList());
+        Assertions.assertEquals(List.of(M6ID, M6ID), bundles.stream().map(WithdrawalBundle::m6id).toList());
         Assertions.assertEquals(8, bundles.getLast().height());
         Assertions.assertEquals(100, bundles.getLast().getPaid(null));
         Assertions.assertEquals(60, bundles.getLast().getPaid(Set.of(mine)));
@@ -68,6 +71,6 @@ public class WithdrawalBundleTest {
     }
 
     private static Map<?, ?> event(Map<?, ?> event) {
-        return Map.of("withdrawalBundle", Map.of("m6id", Map.of("hex", M6ID), "event", event));
+        return Map.of("withdrawalBundle", Map.of("m6id", Map.of("hex", STORED_M6ID), "event", event));
     }
 }

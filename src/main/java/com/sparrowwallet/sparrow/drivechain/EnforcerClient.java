@@ -106,8 +106,11 @@ public class EnforcerClient {
         return value == null ? List.of() : (List<?>)value;
     }
 
+    /**
+     * The enforcer returns the bytes as stored in the block. Like a txid, an M6id is shown in reverse, as explorers and sidechains do.
+     */
     private static String getM6id(Map<?, ?> map) {
-        return Sha256Hash.wrap((String)((Map<?, ?>)map.get("m6id")).get("hex")).toString();
+        return Sha256Hash.wrapReversed(Utils.hexToBytes((String)((Map<?, ?>)map.get("m6id")).get("hex"))).toString();
     }
 
     static List<Sidechain> parseSidechains(Map<?, ?> response) throws IOException {

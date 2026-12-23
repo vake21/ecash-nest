@@ -9,6 +9,7 @@ import java.util.Set;
 /**
  * A withdrawal bundle (BIP300 M3). Only its fingerprint, the M6id, is in the chain until it is paid.
  *
+ * @param m6id in display order, the reverse of the bytes in the block
  * @param height the height it was proposed, or for a finished bundle, the height it finished
  * @param payout the transaction that paid it, or null
  */
