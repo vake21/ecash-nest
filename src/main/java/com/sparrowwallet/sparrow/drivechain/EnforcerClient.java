@@ -146,17 +146,25 @@ public class EnforcerClient {
         return value == null ? 0L : new java.math.BigDecimal(value.toString()).longValueExact();
     }
 
+    /**
+     * @return true if the enforcer in the settings is the one BitWindow runs on this computer
+     */
+    public static boolean isBitWindow() {
+        return BitWindow.ENFORCER_URL.equals(Config.get().getEnforcerUrl());
+    }
+
     private Map<?, ?> post(String method, Map<String, Object> body) throws IOException {
         String url = Config.get().getEnforcerUrl() == null ? DEFAULT_URL : Config.get().getEnforcerUrl();
         for(int attempt = 1; ; attempt++) {
             try {
-                return AppServices.getHttpClientService().postJson(url + SERVICE + method, Map.class, Map.of("content-type", "application/json"), body).blockingSingle()
+                Map<?, ?> response = AppServices.getHttpClientService().postJson(url + SERVICE + method, Map.class, Map.of("content-type", "application/json"), body).blockingSingle()
                         .orElseThrow(() -> new IOException("empty response"));
+                LocalNodeHelp.enforcerAnswered();
+                return response;
             } catch(Exception e) {
                 //Every request only reads, so can be repeated
                 if(attempt == 2) {
-                    throw new IOException(LocalNodeHelp.explainEnforcerFailure(url)
-                            .orElse("Could not reach the enforcer at " + url + ", which is needed to read the state of sidechains."), e);
+                    throw LocalNodeHelp.explainEnforcerFailure(url, e);
                 }
             }
 

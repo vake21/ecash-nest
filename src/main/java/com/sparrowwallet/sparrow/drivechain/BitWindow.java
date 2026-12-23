@@ -5,6 +5,8 @@ import com.sparrowwallet.drongo.OsType;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -12,7 +14,9 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
+import java.util.stream.Stream;
 
 /**
  * Finds BitWindow running on this computer, so its eCash node and enforcer can be used without typing their settings.
@@ -143,6 +147,49 @@ public final class BitWindow {
             return Optional.empty();
         }
         return Optional.of(new NodeSettings(dataDir == null || dataDir.isEmpty() ? new File(folder, "ecash") : new File(dataDir), port));
+    }
+
+    /**
+     * @return when the BitWindow app was started, or empty if it is not running. The start is Instant.EPOCH if the system does not tell.
+     */
+    static Optional<Instant> getRunningSince() {
+        return ProcessHandle.allProcesses().filter(process -> process.info().command().map(BitWindow::isAppCommand).orElse(false))
+                .map(process -> process.info().startInstant().orElse(Instant.EPOCH)).max(Comparator.naturalOrder());
+    }
+
+    static boolean isAppCommand(String command) {
+        return command.endsWith("/BitWindow") || command.endsWith("\\BitWindow.exe") || command.endsWith("/bitwindow");
+    }
+
+    /**
+     * @return true if something accepts connections where BitWindow serves its enforcer
+     */
+    static boolean isEnforcerListening() {
+        URI uri = URI.create(ENFORCER_URL);
+        try(Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(uri.getHost(), uri.getPort()), 1000);
+            return true;
+        } catch(IOException e) {
+            return false;
+        }
+    }
+
+    /**
+     * @return the BitWindow app, or empty if it is not in a place it can be opened from. Only macOS has a usual place for it.
+     */
+    public static Optional<File> findApp() {
+        if(OsType.getCurrent() != OsType.MACOS) {
+            return Optional.empty();
+        }
+        return Stream.of(new File("/Applications/BitWindow.app"), new File(System.getProperty("user.home"), "Applications/BitWindow.app"))
+                .filter(File::isDirectory).findFirst();
+    }
+
+    /**
+     * Opens the BitWindow app, or brings it to the front if it is already running
+     */
+    public static void open(File app) throws IOException {
+        new ProcessBuilder("/usr/bin/open", app.getPath()).start();
     }
 
     /**

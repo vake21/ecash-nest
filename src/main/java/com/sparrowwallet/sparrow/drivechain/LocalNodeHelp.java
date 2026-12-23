@@ -5,6 +5,8 @@ import com.sparrowwallet.sparrow.io.Server;
 import com.sparrowwallet.sparrow.net.ServerType;
 
 import java.io.File;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Locale;
 import java.util.Optional;
 
@@ -14,6 +16,11 @@ import java.util.Optional;
  */
 public final class LocalNodeHelp {
     static final String PUBLIC_SERVER_HINT = "Or use a public server instead: Settings > Server > Public Server.";
+    //BitWindow starts its enforcer once its node has started, which can take a while
+    static final Duration ENFORCER_START_TIME = Duration.ofMinutes(2);
+
+    //When the BitWindow whose enforcer was found stopped was started, so a later start is known to be a restart
+    private static volatile Instant stoppedInRunSince;
 
     private LocalNodeHelp() {
     }
@@ -57,7 +64,7 @@ public final class LocalNodeHelp {
         Optional<BitWindow.NodeSettings> settings = BitWindow.findSettings();
         boolean nodeAnswering = settings.map(s -> BitWindow.check(s).isNodeRunning()).orElse(false);
         return explain(new Findings(server.getHostAndPort().toString(), dataDir, dataDir != null && dataDir.isDirectory(),
-                settings.isPresent(), isBitWindowRunning(), nodeAnswering));
+                settings.isPresent(), BitWindow.getRunningSince().isPresent(), nodeAnswering));
     }
 
     static Optional<String> explain(Findings f) {
@@ -84,25 +91,80 @@ public final class LocalNodeHelp {
     }
 
     /**
-     * @return an explanation for an enforcer on this computer that cannot be reached, or empty if it is elsewhere
+     * What was found when BitWindow's enforcer could not be reached
+     *
+     * @param runningFor how long the BitWindow app has been running, or null if it is not running
+     * @param restarted whether BitWindow has been restarted since its enforcer was first found stopped
+     * @param nodeAnswering whether BitWindow's eCash node answered
+     * @param enforcerListening whether the enforcer accepts connections, so is running but could not answer the request
      */
-    public static Optional<String> explainEnforcerFailure(String enforcerUrl) {
-        String host;
-        try {
-            host = java.net.URI.create(enforcerUrl).getHost();
-        } catch(IllegalArgumentException e) {
-            return Optional.empty();
-        }
-        if(!isLocal(host)) {
-            return Optional.empty();
-        }
-        return Optional.of("Could not reach the enforcer at " + enforcerUrl + ", which is needed to read the state of sidechains. " +
-                (BitWindow.ENFORCER_URL.equals(enforcerUrl) ? "BitWindow starts it: make sure BitWindow is running and has finished starting. " : "Make sure it is running. ") +
-                "Or use the public enforcer instead: clear the Enforcer field in Settings > Server.");
+    record EnforcerFindings(Duration runningFor, boolean restarted, boolean nodeAnswering, boolean enforcerListening) {
     }
 
-    private static boolean isBitWindowRunning() {
-        return ProcessHandle.allProcesses().anyMatch(process -> process.info().command()
-                .map(command -> command.endsWith("/BitWindow") || command.endsWith("\\BitWindow.exe") || command.endsWith("/bitwindow")).orElse(false));
+    /**
+     * Explains why the enforcer cannot be reached. For one on this computer this looks at what is running, contacting only this
+     * computer, and can take a few seconds, so call it off the JavaFX thread.
+     */
+    public static EnforcerUnavailableException explainEnforcerFailure(String enforcerUrl, Throwable cause) {
+        if(!isLocalUrl(enforcerUrl)) {
+            return new EnforcerUnavailableException("Could not reach the enforcer at " + enforcerUrl + ", which is needed to read the state of sidechains.", false, false, cause);
+        }
+        if(!BitWindow.ENFORCER_URL.equals(enforcerUrl)) {
+            return new EnforcerUnavailableException("Could not reach the enforcer at " + enforcerUrl + ", which is needed to read the state of sidechains. " +
+                    "Make sure it is running.", true, false, cause);
+        }
+
+        if(BitWindow.isEnforcerListening()) {
+            enforcerAnswered();
+            return new EnforcerUnavailableException(explainEnforcer(new EnforcerFindings(null, false, false, true)), true, false, cause);
+        }
+
+        Optional<Instant> runningSince = BitWindow.getRunningSince();
+        Duration runningFor = runningSince.map(since -> Duration.between(since, Instant.now())).orElse(null);
+        boolean restarted = runningSince.isPresent() && isRestarted(runningSince.get(), runningFor);
+        boolean nodeAnswering = runningSince.isPresent() && BitWindow.findSettings().map(settings -> BitWindow.check(settings).isNodeRunning()).orElse(false);
+        return new EnforcerUnavailableException(explainEnforcer(new EnforcerFindings(runningFor, restarted, nodeAnswering, false)), true, runningSince.isEmpty(), cause);
+    }
+
+    /**
+     * Called when BitWindow's enforcer answers, so a later failure is treated as a new one
+     */
+    static void enforcerAnswered() {
+        stoppedInRunSince = null;
+    }
+
+    static synchronized boolean isRestarted(Instant runningSince, Duration runningFor) {
+        if(stoppedInRunSince == null && runningFor.compareTo(ENFORCER_START_TIME) >= 0) {
+            stoppedInRunSince = runningSince;
+        }
+        return stoppedInRunSince != null && !stoppedInRunSince.equals(runningSince);
+    }
+
+    static String explainEnforcer(EnforcerFindings f) {
+        if(f.enforcerListening()) {
+            return "BitWindow's enforcer is running but could not answer yet. It may still be catching up with the chain.";
+        }
+        if(f.runningFor() == null) {
+            return "BitWindow isn't running. Open it to start the enforcer, which is needed to read the state of sidechains.";
+        }
+        if(f.runningFor().compareTo(ENFORCER_START_TIME) < 0) {
+            return "BitWindow's enforcer is still starting. This can take a minute or two.";
+        }
+        if(f.restarted()) {
+            return "BitWindow's enforcer still isn't running after a restart. Check BitWindow for an update. " +
+                    "You can also use the public enforcer: clear the Enforcer field in Settings > Server.";
+        }
+        if(!f.nodeAnswering()) {
+            return "BitWindow is running, but its eCash node and enforcer aren't answering. Restart BitWindow to start them again.";
+        }
+        return "BitWindow is running, but its enforcer has stopped. Restart BitWindow to start it again. Your eCash node and balances aren't affected.";
+    }
+
+    static boolean isLocalUrl(String url) {
+        try {
+            return isLocal(java.net.URI.create(url).getHost());
+        } catch(IllegalArgumentException e) {
+            return false;
+        }
     }
 }

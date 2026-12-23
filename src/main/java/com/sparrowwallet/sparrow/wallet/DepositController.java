@@ -14,6 +14,8 @@ import com.google.common.eventbus.Subscribe;
 import com.sparrowwallet.sparrow.AppServices;
 import com.sparrowwallet.sparrow.EventManager;
 import com.sparrowwallet.sparrow.drivechain.DepositService;
+import com.sparrowwallet.sparrow.drivechain.EnforcerCheckService;
+import com.sparrowwallet.sparrow.drivechain.EnforcerClient;
 import com.sparrowwallet.sparrow.drivechain.PastDeposits;
 import com.sparrowwallet.sparrow.drivechain.SidechainInfo;
 import com.sparrowwallet.sparrow.event.*;
@@ -115,6 +117,13 @@ public class DepositController extends WalletFormController implements Initializ
     @FXML
     private Label sidechainListStatus;
 
+    @FXML
+    private Button openBitWindow;
+
+    private EnforcerNotice enforcerNotice;
+    //Checks BitWindow's enforcer while there is no connection to a server, since BitWindow may be what needs opening for both
+    private EnforcerCheckService enforcerCheckService;
+
     //The Sidechains list beside the form: every active sidechain with its logo, whether it is free, and a link
     private DepositService.StatusService sidechainListService;
     private final Map<Integer, HBox> sidechainRowsBySlot = new HashMap<>();
@@ -188,6 +197,8 @@ public class DepositController extends WalletFormController implements Initializ
         feeRate.textProperty().addListener((_, _, _) -> update());
         update();
 
+        enforcerNotice = new EnforcerNotice(openBitWindow, this::refreshSidechainList);
+        sidechainListStatus.managedProperty().bind(sidechainListStatus.textProperty().isNotEmpty());
         initializePastDeposits();
         refreshPastDeposits();
         refreshSidechainList();
@@ -197,28 +208,61 @@ public class DepositController extends WalletFormController implements Initializ
         if(sidechainListService != null) {
             sidechainListService.cancel();
         }
+        if(enforcerCheckService != null) {
+            enforcerCheckService.cancel();
+            enforcerCheckService = null;
+        }
         if(!AppServices.isConnected()) {
             sidechainListService = null;
-            if(sidechainRows.getChildren().isEmpty()) {
-                sidechainListStatus.setText("Connect to a server to see the sidechains.");
-            }
+            checkEnforcer();
             return;
         }
 
-        if(sidechainRows.getChildren().isEmpty()) {
+        if(sidechainRows.getChildren().isEmpty() && !enforcerNotice.isShown()) {
             sidechainListStatus.setText("Checking the sidechains...");
         }
         DepositService.StatusService service = new DepositService.StatusService();
         sidechainListService = service;
         service.setOnSucceeded(_ -> {
             if(sidechainListService == service) {
+                enforcerNotice.clear();
                 showSidechainList(service.getValue());
+                if(availability == Availability.UNCHECKED && !working) {
+                    checkAvailability(availabilitySlot);
+                }
             }
         });
         service.setOnFailed(_ -> {
             if(sidechainListService == service) {
                 log.debug("Could not list the sidechains", service.getException());
-                sidechainListStatus.setText("Could not reach the enforcer to list the sidechains.");
+                sidechainListStatus.setText(enforcerNotice.show(service.getException()));
+            }
+        });
+        service.start();
+    }
+
+    private void checkEnforcer() {
+        String connect = sidechainRows.getChildren().isEmpty() ? "Connect to a server to see the sidechains." : "";
+        if(!EnforcerClient.isBitWindow()) {
+            enforcerNotice.clear();
+            sidechainListStatus.setText(connect);
+            return;
+        }
+
+        if(sidechainListStatus.getText().isEmpty()) {
+            sidechainListStatus.setText(connect);
+        }
+        EnforcerCheckService service = new EnforcerCheckService();
+        enforcerCheckService = service;
+        service.setOnSucceeded(_ -> {
+            if(enforcerCheckService == service) {
+                enforcerNotice.clear();
+                sidechainListStatus.setText(connect);
+            }
+        });
+        service.setOnFailed(_ -> {
+            if(enforcerCheckService == service) {
+                sidechainListStatus.setText(enforcerNotice.show(service.getException()));
             }
         });
         service.start();
@@ -785,7 +829,10 @@ public class DepositController extends WalletFormController implements Initializ
 
     @Subscribe
     public void disconnection(DisconnectionEvent event) {
-        Platform.runLater(this::update);
+        Platform.runLater(() -> {
+            update();
+            refreshSidechainList();
+        });
     }
 
     @Subscribe

@@ -66,6 +66,11 @@ public class WithdrawalsController extends WalletFormController implements Initi
     @FXML
     private Button newAddress;
 
+    @FXML
+    private Button openBitWindow;
+
+    private EnforcerNotice enforcerNotice;
+
     private WithdrawalBundleService service;
     private WithdrawalBundleService.Result result;
 
@@ -76,6 +81,7 @@ public class WithdrawalsController extends WalletFormController implements Initi
 
     @Override
     public void initializeView() {
+        enforcerNotice = new EnforcerNotice(openBitWindow, () -> load(true));
         setText(sidechain, bundle -> bundle.sidechain().toString());
         setText(m6id, bundle -> bundle.m6id().substring(0, 8) + "..." + bundle.m6id().substring(bundle.m6id().length() - 8));
         setText(status, this::getStatus);
@@ -135,6 +141,13 @@ public class WithdrawalsController extends WalletFormController implements Initi
     }
 
     private void load() {
+        load(false);
+    }
+
+    /**
+     * @param retry true when asking again after a failure, which leaves the page as it is until there is an answer
+     */
+    private void load(boolean retry) {
         if(service != null) {
             service.cancel();
         }
@@ -143,8 +156,11 @@ public class WithdrawalsController extends WalletFormController implements Initi
         if(result == null || bundles.getUserData() != (Object)past) {
             bundles.getItems().clear();
         }
-        bundles.setPlaceholder(new Label("Loading..."));
-        refresh.setDisable(true);
+        if(!retry) {
+            enforcerNotice.clear();
+            bundles.setPlaceholder(new Label("Loading..."));
+            refresh.setDisable(true);
+        }
 
         WithdrawalBundleService loadService = new WithdrawalBundleService(past);
         service = loadService;
@@ -155,6 +171,7 @@ public class WithdrawalsController extends WalletFormController implements Initi
         });
         loadService.setOnSucceeded(_ -> {
             if(service == loadService) {
+                enforcerNotice.clear();
                 result = loadService.getValue();
                 bundles.setUserData(past);
                 bundles.setPlaceholder(new Label(past ? "No withdrawal bundles have been paid or have failed yet" : "No withdrawal bundles are being voted on"));
@@ -169,9 +186,11 @@ public class WithdrawalsController extends WalletFormController implements Initi
         });
         loadService.setOnFailed(_ -> {
             if(service == loadService) {
-                log.error("Could not retrieve withdrawal bundles", loadService.getException());
+                if(!retry) {
+                    log.error("Could not retrieve withdrawal bundles", loadService.getException());
+                }
                 bundles.setPlaceholder(new Label("Not available"));
-                message.setText(loadService.getException().getMessage() + (bundles.getItems().isEmpty() ? "" : " Showing block " + result.tipHeight() + "."));
+                message.setText(enforcerNotice.show(loadService.getException()) + (bundles.getItems().isEmpty() ? "" : " Showing block " + result.tipHeight() + "."));
                 refresh.setDisable(false);
             }
         });

@@ -18,7 +18,7 @@
                 </Fieldset>
             </Form>
             <HBox alignment="CENTER_LEFT" spacing="10">
-                <HBox>
+                <HBox minWidth="-Infinity">
                     <ToggleButton fx:id="pending" text="Pending" selected="true">
                         <toggleGroup>
                             <ToggleGroup fx:id="show" />
@@ -27,6 +27,7 @@
                     <ToggleButton fx:id="finished" text="Finished" toggleGroup="$show" />
                 </HBox>
                 <Label fx:id="message" wrapText="true" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                <Button fx:id="openBitWindow" text="Open BitWindow" minWidth="-Infinity" />
                 <Button fx:id="newAddress" text="New Withdrawal Address" onAction="#newAddress" minWidth="-Infinity">
                     <tooltip>
                         <Tooltip text="Reserve a receive address to give to a sidechain" />
